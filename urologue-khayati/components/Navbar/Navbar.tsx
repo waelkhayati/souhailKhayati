@@ -48,7 +48,7 @@ export default function Navbar({ activePage, onPageChange }: NavbarProps) {
         <Stack className={`${style.container} ${scrolled?style.glass:''}`}>
           <FormControl sx={{ m: 0, minWidth: 120 }}>
             <Select
-              sx={{ color: "white", fontWeight: "500", margin: "0 auto" }}
+              sx={scrolled?{ color: "var(--primary)", fontWeight: "500", margin: "0 auto" }:{ color: "white", fontWeight: "500", margin: "0 auto" }}
               variant="standard"
               value={activePage}
               onChange={handleChange}
