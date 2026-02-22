@@ -49,9 +49,6 @@ align-items: flex-start; }
 
 }
 
-.container {
-  padding: 0 40px 40px 40px;
-}
 
 /* .OGU img, .EAU img, .AND img, .OGRO img{
     filter: grayscale(100%) opacity(0.5);

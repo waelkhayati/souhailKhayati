@@ -29,7 +29,7 @@ export default function Footer() {
     <Box className={style.bottom}>
       <Stack direction="row" alignItems="center" justifyContent="space-between" className={style.bottomInner}>
         <span className={style.copyright}>Copyright © 2024 Dr. Souhail KHAYATI. Alle Rechte vorbehalten. | Website entworfen und entwickelt von <a className={style.link} target="_blank" href="https://www.linkedin.com/in/waelkhayati/">Wael Khayati</a></span>
-        <Stack direction="row" sx= {{visibility: 'hidden'}} alignItems="center" spacing={1} className={style.langWrap}>
+        <Stack direction="row" alignItems="center" spacing={1} className={style.langWrap}>
           <FormControl variant="standard" size="small">
             <Select
               value={currentLocale}
