@@ -19,6 +19,8 @@ export default function MyApp({ Component, pageProps }: AppProps) {
     i18n = require("../i18n/en-US.json");
   } else if (locale === "fr-FR") {
     i18n = require("../i18n/fr-FR.json");
+  } else if (locale === "ar_001") {
+    i18n = require("../i18n/ar_001.json");
   } else {
     i18n = require("../i18n/de-DE.json");
   }

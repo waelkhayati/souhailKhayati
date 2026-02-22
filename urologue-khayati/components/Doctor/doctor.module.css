@@ -1,29 +1,56 @@
-.head h1{
-    font-size: 52px;
-    /* font-family: "Dosis", sans-serif; */
-    font-weight: 600;
-    margin-top: 20px;
-    color :var(--primary);
+.head h1 {
+  font-size: 52px;
+  /* font-family: "Dosis", sans-serif; */
+  font-weight: 600;
+  margin-top: 20px;
+  color: var(--primary);
 }
-
-.head p, .head ul, .head li{
-    font-size: 16px;
-    font-weight: 400;
-    color: var(--secondary);
-    margin: 5px 0;
-    font-family: 'Inter', sans-serif;
+.head{
+    align-items: flex-start; 
 }
-
-.profile_pic{
-    width: 200px;
-    height: auto;
-    border-radius: 10px;
-    object-fit: cover;
-    margin: 0 30px 20px 0;
-}
-
 .container{
-    padding: 0 40px 40px 40px
+align-items: flex-start; }
+
+.text{
+    min-height: 2000;
+    background-color: white;
+    padding: 0 30px;
+    border-radius: 10px;
+}
+
+.head p,
+.head ul,
+.head li {
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--secondary);
+  margin: 5px 0;
+  font-family: "Inter", sans-serif;
+}
+
+.profile_pic {
+  width: 300px;
+  height: auto;
+  border-radius: 10px;
+  object-fit: cover;
+  margin: 0 30px 20px 0;
+    -webkit-mask-image:-webkit-gradient(linear, left top, left bottom, from(rgba(0,0,0,1)),rgba(0,0,0,1),rgba(0,0,0,1), to(rgba(0,0,0,0)));
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,1),rgba(0,0,0,1),rgba(0,0,0,1), rgba(0,0,0,0));
+    
+}
+
+
+.profile {
+  position: sticky;
+  top: 80px;
+  align-self: flex-start;
+  height: fit-content;
+  background-color: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+
+}
+
+.container {
+  padding: 0 40px 40px 40px;
 }
 
 /* .OGU img, .EAU img, .AND img, .OGRO img{
@@ -37,73 +64,87 @@
     filter: grayscale(0%) opacity(1);
 } */
 
-.OGU img:hover, .EAU img:hover, .AND img:hover, .OGRO img:hover{
-    cursor: pointer;
-    transform: scale(1.1);
-    transition: transform 0.2s ease-in-out;
-} 
-
-.OGU img, .EAU img, .AND img, .OGRO img{
-    transform: scale(1);
-    transition: transform 0.2s ease-in-out;
+.OGU img:hover,
+.EAU img:hover,
+.AND img:hover,
+.OGRO img:hover {
+  cursor: pointer;
+  transform: scale(1.1);
+  transition: transform 0.2s ease-in-out;
 }
 
-.OGU img,  .EAU img{
-    margin: 40px;
-    width: 150px;
-    height: auto;
+.OGU img,
+.EAU img,
+.AND img,
+.OGRO img {
+  transform: scale(1);
+  transition: transform 0.2s ease-in-out;
 }
 
-.AND img{
-    margin: 40px;
-    width: 200px;
-    height: auto;
-
+.OGU img,
+.EAU img {
+  margin: 40px;
+  width: 150px;
+  height: auto;
 }
 
-.OGRO img{
-    margin: 20px 40px;
-    width: 150px;
-    height: auto;
+.AND img {
+  margin: 40px;
+  width: 200px;
+  height: auto;
+}
+
+.OGRO img {
+  margin: 20px 40px;
+  width: 150px;
+  height: auto;
 }
 
 .logos > div {
-    width: 300px;
+  width: 300px;
 }
 
-.pubtitle{
-    font-weight: 500 !important;
-    font-style: italic;
+.pubtitle {
+  font-weight: 500 !important;
+  font-style: italic;
 }
 
-.pubauth{
-    font-size: 12px !important;
-    margin-bottom: 50px !important;
+.pubauth {
+  font-size: 12px !important;
+  margin-bottom: 50px !important;
 }
 
-@media screen and (max-width: 768px){
-    .profile_pic{
-        max-width: 300px;
-        width: 100%;
-        max-height: auto;
-        aspect-ratio: 1/1;
-        margin: 0 auto;
-        float:none;
-        object-position: top;
-    }
-    .head h1{
-        font-size: 28px;
-    }
-    .head p, .head ul, .head li{
-        font-size: 14px;
-    }
-    .container{
-        padding: 0 20px 20px 20px
-    }
+@media screen and (max-width: 768px) {
+  .profile_pic {
+    max-width: 300px;
+    width: 100%;
+    max-height: auto;
+    aspect-ratio: 1/1;
+    margin: 0 auto;
+    float: none;
+    object-position: top;
+  }
+  
 
-    /* .OGU img, .EAU img, .AND img, .OGRO img{
+  .profile {
+    position: static;
+    margin: 0 auto 20px auto;
+    float: none;
+  }
+  .head h1 {
+    font-size: 28px;
+  }
+  .head p,
+  .head ul,
+  .head li {
+    font-size: 14px;
+  }
+  .container {
+    padding: 0 0px 20px 0px;
+  }
+
+  /* .OGU img, .EAU img, .AND img, .OGRO img{
         filter: grayscale(0%) opacity(1);
 
     } */
 }
-    

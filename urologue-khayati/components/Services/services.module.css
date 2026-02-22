@@ -6,6 +6,7 @@
     display: flex;
     border-right: 1px solid var(--tertiary);
     flex-direction: row;
+    margin-top: 20px;
 }
 
 .image{

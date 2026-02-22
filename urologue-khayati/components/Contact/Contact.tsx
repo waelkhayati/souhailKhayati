@@ -145,18 +145,16 @@ export default function Contact() {
            <p>Marktplatz 4, 1. Stock, 8071 Hausmannstätten</p>
            <h1>{i18n.phone}</h1>
            <p>+43 664 1441636 </p>
-           <h1>Fax</h1>
-           <p>+43 (0) 3135 499 29-4</p>
            <h1>{i18n.our_work_hours}</h1>
            <p >{i18n.our_work_hours_2}</p> 
         </Stack>
 
         
       </Box>
-
+ <Stack className={style.container2}>
       <h1 className={style.title}>{i18n.make_an_appointment}</h1>
 
-        <Stack className={style.container2}>
+       
         {/* <Stack className={style.image}>
           <img src="/assets/ordination.jpg" alt=""/>
         </Stack> */}
@@ -164,26 +162,26 @@ export default function Contact() {
           <form ref={formRef} className={style.form} onSubmit={handleSubmit(onSubmit)}>  
 
             <TextField
-              {...register("name")} id="name" name="name" label={i18n.name} variant="filled" fullWidth type='name'
+              {...register("name")} id="name" name="name" label={i18n.name} variant="outlined" fullWidth type='name'
               error={errors.name !== undefined}
               helperText={errors.name?.message && i18n[errors.name.message]}   
             />
 
             <TextField
-              {...register("email")} id="email" name="email" label={i18n.email} variant="filled" fullWidth type='email'
+              {...register("email")} id="email" name="email" label={i18n.email} variant="outlined" fullWidth type='email'
               error={errors.email !== undefined}
               helperText={errors.email?.message && i18n[errors.email.message]}       
             />
 
             <TextField
-              {...register("phone")} id="phone" name="phone" label={i18n.phone} variant="filled" fullWidth type='tel'
+              {...register("phone")} id="phone" name="phone" label={i18n.phone} variant="outlined" fullWidth type='tel'
               error={errors.phone !== undefined}
               helperText={errors.phone?.message && i18n[errors.phone.message]}
             />
         
             <TextField
               {...register("message")} id="message" name="message" label={i18n.message} 
-              placeholder={i18n.write_your_message_here} multiline rows={8} variant="filled" fullWidth
+              placeholder={i18n.write_your_message_here} multiline rows={8} variant="outlined" fullWidth
               error={errors.message !== undefined}
               helperText={errors.message?.message && i18n[errors.message.message]}
             />

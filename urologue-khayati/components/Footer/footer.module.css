@@ -6,6 +6,81 @@
     font-family: 'Inter', sans-serif;
     font-weight: 400;
 }
+.link{
+    color: white;
+    text-decoration: underline;
+    font-size: 0.75rem;
+    color: white ;
+    text-align: center;
+    line-height: 1.5rem;
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    background-color: var(--secondary);
+    padding-left: 3px;
+
+}
+
+.copyright{
+    font-size: 0.75rem;
+    color: white ;
+    text-align: center;
+    line-height: 1.5rem;
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    background-color: var(--secondary);
+    padding: 10px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+}
+
+.bottom{
+    background-color: var(--secondary);
+}
+ 
+
+.bottomInner{
+    width: 90%;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+}
+
+.langWrap{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.langLabel{
+    color: white;
+    font-size: 0.85rem;
+}
+
+.langSelect .MuiSelect-select{
+    color: white;
+        font-size: 0.75rem;
+
+    padding-right: 12px;
+}
+
+/* Ensure Select text and icon are white */
+.langSelect,
+.langSelect .MuiSelect-select,
+.langSelect .MuiSelect-select:focus,
+.langSelect .MuiInputBase-root,
+.langSelect .MuiInputBase-input{
+    color: white !important;
+        font-size: 0.75rem;
+
+}
+.langSelect .MuiSvgIcon-root{
+    color: white !important;
+        font-size: 0.75rem;
+
+}
 
 
 .text2{
