@@ -16,11 +16,11 @@ export default function MyApp({ Component, pageProps }: AppProps) {
   let i18n;
 
   if (locale === "en-US") {
-    i18n = require("../i18n/en-US.json");
+    i18n = require("../i18n/de-DE.json");
   } else if (locale === "fr-FR") {
-    i18n = require("../i18n/fr-FR.json");
+    i18n = require("../i18n/de-DE.json");
   } else if (locale === "ar_001") {
-    i18n = require("../i18n/ar_001.json");
+    i18n = require("../i18n/de-DE.json");
   } else {
     i18n = require("../i18n/de-DE.json");
   }
