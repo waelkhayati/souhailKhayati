@@ -2,6 +2,9 @@
   "name": "urologue-khayati",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -19,10 +22,11 @@
     "@types/node": "20.1.4",
     "@types/react": "^18.2.21",
     "@types/react-dom": "18.2.4",
-    "eslint": "8.40.0",
-    "eslint-config-next": "13.4.2",
+    "dotenv": "^16.3.1",
+    "eslint": "^8.57.0",
+    "eslint-config-next": "^14.2.0",
     "googleapis": "^120.0.0",
-    "next": "13.4.2",
+    "next": "^14.2.0",
     "nodemailer": "^6.9.4",
     "react": "18.2.0",
     "react-cookie-consent": "^8.0.1",

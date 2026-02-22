@@ -1,11 +1,29 @@
 .container{
     /* border-top: 1px var(--tertiary) solid;
     border-bottom: 1px var(--tertiary) solid; */
-    background: linear-gradient(90deg, rgba(101,171,220,0) 0%, rgba(101,171,220,1) 25%, rgba(101,171,220,1) 75%, rgba(101,171,220,0) 100%);
-    /* background:  rgba(101,171,220,1); */
+    /*background: linear-gradient(90deg, rgba(101,171,220,0) 0%, rgba(101,171,220,1) 25%, rgba(101,171,220,1) 75%, rgba(101,171,220,0) 100%);*/
+    background:  rgba(101,171,220,1);
+    border-radius: 10px;
     padding: 20px 0;
     margin: 40px 0;
     min-width: none;
+    position: sticky;
+    top: 20px;
+    z-index: 100;
+
+}
+
+.glass{
+    background: rgba(255,255,255,0.12) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.18);
+    box-shadow: 0 6px 24px rgba(0,0,0,0.08);
+    transition: background 240ms ease, backdrop-filter 240ms ease, box-shadow 240ms ease;
+}
+
+.glass .button{
+    color: var(--primary);
 }
 
 .container div div div{

@@ -74,7 +74,7 @@ export default function VerticalTabs() {
 
 
   return (
-    <Box sx={{ flexGrow: 1, bgcolor: 'background.paper', display: 'flex', height: 'auto', pb:'40px' }} style={tablet ? { flexDirection: 'column' } : { flexDirection: 'row' }}>
+    <Box sx={{ borderRadius: '10px', flexGrow: 1, bgcolor: 'background.paper', display: 'flex', height: 'auto', pb:'40px' }} style={tablet ? { flexDirection: 'column' } : { flexDirection: 'row' }}>
     <Tabs
       className={style.tabs}
       orientation={tablet ? 'horizontal' : 'vertical'}
