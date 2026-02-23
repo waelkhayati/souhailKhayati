@@ -6,8 +6,10 @@ import {  EffectFade, Autoplay } from "swiper";
 import { Stack } from '@mui/material';
 import 'swiper/css/effect-fade';
 import Image from 'next/image'
+import { I18nContext } from '../../pages/_app';
 
 export default function Practice() {
+  const i18n = React.useContext(I18nContext);
   return (
     <>
     <Swiper
