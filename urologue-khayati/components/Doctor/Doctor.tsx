@@ -16,7 +16,7 @@ export default function Doctor() {
           <Image
             loading="lazy"
             className={style.profile_pic}
-            src="/assets/doctor.png"
+            src="/assets/portrait.png"
             alt="Dr. Souhail Khayati"
             width={300}
             height={300}
