@@ -4,12 +4,19 @@ import style from './header.module.css'
 import { I18nContext } from '../../pages/_app'
 import { useRouter } from 'next/router';
 import Image from 'next/image'
+import { useOpeningHours } from '../../lib/use-opening-hours';
 
 export default function Header() {
 
   const i18n = React.useContext(I18nContext);
   const mobile = useMediaQuery('(max-width:786px)');
   const router = useRouter();
+  const openingHours = useOpeningHours(
+    router.locale || 'de-AT',
+    i18n.our_work_hours_2,
+    i18n.closed,
+    i18n.by_telephone_appointment
+  );
 
   const navigateToHomepage = () => {
     router.push({
@@ -37,7 +44,7 @@ export default function Header() {
         </Stack>
         <Stack>
           <span className={style.h1}>{i18n.our_work_hours}</span>
-          <span className={style.h2}>{i18n.our_work_hours_2}</span>
+          <span className={style.h2} style={{ whiteSpace: 'pre-line' }}>{openingHours}</span>
         </Stack>
       </Box>
     </>

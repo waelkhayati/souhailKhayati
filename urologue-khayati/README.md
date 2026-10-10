@@ -37,25 +37,9 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/deploym
 
 This project includes a protected admin area at `/admin` and a login page at `/admin/login`.
 
-Before running the app, set the following values in your environment:
+Set `DATABASE_URL` in your local environment. Admin username, password hash, and session-signing secret are initialized and stored in the database by the setup command below.
 
-```bash
-ADMIN_USERNAME=your_admin_username
-ADMIN_PASSWORD_HASH=<pbkdf2_hash>
-ADMIN_SESSION_SECRET=<random_32_byte_secret>
-```
-
-Generate a password hash with:
-
-```bash
-node -e "const crypto=require('crypto'); const salt=crypto.randomBytes(16).toString('hex'); const hash=crypto.pbkdf2Sync('your_password_here', salt, 200000, 32, 'sha256').toString('hex'); console.log(`${salt}:${hash}`);"
-```
-
-Generate a strong session key with:
-
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
+Run `npm run db:setup` from the app directory to initialize the database and securely enter the initial admin credentials. The password is hashed before it is stored, and a random session-signing secret is generated automatically.
 
 The admin page is protected with:
 

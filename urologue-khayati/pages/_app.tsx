@@ -24,6 +24,9 @@ export default function MyApp({ Component, pageProps }: AppProps) {
     i18n = require("../i18n/fr-FR.json");
   } else if (locale === "ar_001") {
     i18n = require("../i18n/ar_001.json");
+  } else if (locale === "de-AT") {
+    // This German translation uses Austrian terminology (Ordination, Wahlarzt, Krankenkassa).
+    i18n = require("../i18n/de-DE.json");
   } else {
     i18n = require("../i18n/de-DE.json");
   }

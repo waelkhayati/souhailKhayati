@@ -8,7 +8,7 @@ export type AdminApiHandler = (req: NextApiRequest, res: NextApiResponse) => voi
  * Checks for valid admin session and sets security headers.
  */
 export function withAdminAuth(handler: AdminApiHandler): AdminApiHandler {
-  return (req: NextApiRequest, res: NextApiResponse) => {
+  return async (req: NextApiRequest, res: NextApiResponse) => {
     // Set security headers on all responses
     Object.entries(getSecurityHeaders()).forEach(([key, value]) => {
       res.setHeader(key, value);
@@ -17,8 +17,8 @@ export function withAdminAuth(handler: AdminApiHandler): AdminApiHandler {
     res.setHeader('Cache-Control', 'no-store');
 
     // Check if user is authenticated
-    if (!isAdminAuthenticated(req)) {
-      return res.status(401).json({ message: 'Unauthorized. Admin authentication required.' });
+    if (!(await isAdminAuthenticated(req))) {
+      return res.status(401).json({ message: 'Nicht angemeldet. Für diesen Bereich ist eine Admin-Anmeldung erforderlich.' });
     }
 
     // Call the actual handler

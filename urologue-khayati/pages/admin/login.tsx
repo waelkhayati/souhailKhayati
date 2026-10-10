@@ -2,15 +2,14 @@ import { Alert, Box, Button, Card, CardContent, Stack, TextField, Typography } f
 import type { GetServerSideProps } from 'next';
 import { useRouter } from 'next/router';
 import { FormEvent, useState, useEffect } from 'react';
-import { getAdminConfig, getCookieValue, validateAdminSessionToken } from '../../lib/admin-auth';
+import { getAdminSessionSecret, getCookieValue, validateAdminSessionToken } from '../../lib/admin-auth';
 
 export const getServerSideProps: GetServerSideProps = async ({ req }) => {
   const token = getCookieValue(req.headers.cookie, 'admin_session');
 
   if (token) {
     try {
-      const { sessionSecret } = getAdminConfig();
-      const payload = validateAdminSessionToken(token, sessionSecret);
+      const payload = validateAdminSessionToken(token, await getAdminSessionSecret());
 
       if (payload) {
         return {
@@ -73,13 +72,19 @@ export default function AdminLoginPage() {
         if (response.status === 429) {
           setRetryAfter(payload.retryAfter || 60);
         }
-        throw new Error(payload.message ?? 'Login failed.');
+        const messages: Record<number, string> = {
+          400: 'Bitte geben Sie Benutzername und Passwort ein.',
+          401: 'Benutzername oder Passwort ist nicht korrekt.',
+          429: 'Zu viele Anmeldeversuche. Bitte warten Sie, bis die Sperre abgelaufen ist.',
+          500: 'Die Anmeldung ist derzeit nicht möglich. Bitte versuchen Sie es später erneut.',
+        };
+        throw new Error(messages[response.status] ?? 'Die Anmeldung ist fehlgeschlagen.');
       }
 
       router.push('/admin');
     } catch (loginError) {
       setError(
-        loginError instanceof Error ? loginError.message : 'Login failed. Please try again.'
+        loginError instanceof Error ? loginError.message : 'Die Anmeldung ist fehlgeschlagen. Bitte versuchen Sie es erneut.'
       );
     } finally {
       setIsSubmitting(false);
@@ -102,10 +107,10 @@ export default function AdminLoginPage() {
           <Stack spacing={3} component="form" onSubmit={handleSubmit}>
             <Box>
               <Typography variant="h4" fontWeight={700} sx={{ mb: 1 }}>
-                Admin Login
+                Admin-Anmeldung
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                Secure access only. Use your configured administrator credentials.
+                Geschützter Zugang. Bitte melden Sie sich mit Ihren Admin-Zugangsdaten an.
               </Typography>
             </Box>
 
@@ -116,7 +121,7 @@ export default function AdminLoginPage() {
                 action={
                   retryAfter > 0 ? (
                     <Typography variant="caption" sx={{ ml: 1 }}>
-                      Retry in {retryAfter}s
+                      Neuer Versuch in {retryAfter} Sekunden
                     </Typography>
                   ) : undefined
                 }
@@ -126,7 +131,7 @@ export default function AdminLoginPage() {
             ) : null}
 
             <TextField
-              label="Username"
+              label="Benutzername"
               value={username}
               onChange={(event) => setUsername(event.target.value)}
               autoComplete="username"
@@ -136,7 +141,7 @@ export default function AdminLoginPage() {
             />
 
             <TextField
-              label="Password"
+              label="Passwort"
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
@@ -152,7 +157,7 @@ export default function AdminLoginPage() {
               size="large"
               disabled={isSubmitting || retryAfter > 0}
             >
-              {retryAfter > 0 ? `Retry in ${retryAfter}s` : isSubmitting ? 'Signing in...' : 'Sign in'}
+              {retryAfter > 0 ? `Neuer Versuch in ${retryAfter} Sekunden` : isSubmitting ? 'Anmeldung läuft …' : 'Anmelden'}
             </Button>
           </Stack>
         </CardContent>

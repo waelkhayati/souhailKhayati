@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { getDatabase } from './database';
 
 export const ADMIN_COOKIE_NAME = 'admin_session';
 export const ADMIN_SESSION_TTL_MS = 1000 * 60 * 60 * 8;
@@ -17,18 +18,16 @@ export type AdminSessionPayload = {
   iat: number;
 };
 
-export function getAdminConfig() {
-  const username = process.env.ADMIN_USERNAME?.trim();
-  const passwordHash = process.env.ADMIN_PASSWORD_HASH?.trim();
-  const sessionSecret = process.env.ADMIN_SESSION_SECRET?.trim();
+export async function getAdminSessionSecret(): Promise<string> {
+  const sql = getDatabase();
+  const rows = await sql`SELECT session_secret FROM admin_settings WHERE id = 1 LIMIT 1`;
+  const sessionSecret = rows[0]?.session_secret;
 
-  if (!username || !passwordHash || !sessionSecret) {
-    throw new Error(
-      'Missing required admin env vars: ADMIN_USERNAME, ADMIN_PASSWORD_HASH, and ADMIN_SESSION_SECRET.'
-    );
+  if (typeof sessionSecret !== 'string' || !sessionSecret) {
+    throw new Error('Admin session secret is missing from the database. Run npm run db:setup.');
   }
 
-  return { username, passwordHash, sessionSecret };
+  return sessionSecret;
 }
 
 export function createPasswordHash(password: string): string {
@@ -157,7 +156,7 @@ export function clearAdminCookie(res: NextApiResponse): void {
   res.setHeader('Set-Cookie', cookieValue);
 }
 
-export function getAdminSessionFromRequest(req: NextApiRequest): AdminSessionPayload | null {
+export async function getAdminSessionFromRequest(req: NextApiRequest): Promise<AdminSessionPayload | null> {
   const cookieHeader = req.headers.cookie;
   const token = getCookieValue(cookieHeader, ADMIN_COOKIE_NAME);
 
@@ -166,15 +165,14 @@ export function getAdminSessionFromRequest(req: NextApiRequest): AdminSessionPay
   }
 
   try {
-    const { sessionSecret } = getAdminConfig();
-    return validateAdminSessionToken(token, sessionSecret);
+    return validateAdminSessionToken(token, await getAdminSessionSecret());
   } catch {
     return null;
   }
 }
 
-export function isAdminAuthenticated(req: NextApiRequest): boolean {
-  return Boolean(getAdminSessionFromRequest(req));
+export async function isAdminAuthenticated(req: NextApiRequest): Promise<boolean> {
+  return Boolean(await getAdminSessionFromRequest(req));
 }
 
 export function getClientIp(req: NextApiRequest): string {

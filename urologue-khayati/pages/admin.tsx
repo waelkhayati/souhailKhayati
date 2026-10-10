@@ -2,7 +2,8 @@ import { Alert, Box, Button, Card, CardContent, Grid, Stack, Typography, Checkbo
 import type { GetServerSideProps } from 'next';
 import { useRouter } from 'next/router';
 import { useState, useEffect } from 'react';
-import { getAdminConfig, getCookieValue, validateAdminSessionToken, getSecurityHeaders } from '../lib/admin-auth';
+import { getAdminSessionSecret, getCookieValue, validateAdminSessionToken, getSecurityHeaders } from '../lib/admin-auth';
+import { DEFAULT_WEEKLY_SCHEDULE, type WeeklySchedule } from '../lib/working-hours';
 
 export const getServerSideProps: GetServerSideProps = async ({ req, res }) => {
   // Set security headers
@@ -25,8 +26,7 @@ export const getServerSideProps: GetServerSideProps = async ({ req, res }) => {
   }
 
   try {
-    const { sessionSecret } = getAdminConfig();
-    const payload = validateAdminSessionToken(token, sessionSecret);
+    const payload = validateAdminSessionToken(token, await getAdminSessionSecret());
 
     if (!payload) {
       return {
@@ -58,9 +58,26 @@ type AdminPageProps = {
   sessionExpiresAt: number;
 };
 
+type BusinessContact = {
+  address: string;
+  phone: string;
+  additionalPhone: string;
+};
+
+const DEFAULT_BUSINESS_CONTACT: BusinessContact = {
+  address: 'Marktplatz 4, 1. Stock, 8071 Hausmannstätten, Austria',
+  phone: '+43 664 1441636',
+  additionalPhone: '',
+};
+
 export default function AdminPage({ username, sessionExpiresAt }: AdminPageProps) {
   const router = useRouter();
-  const [workingDays, setWorkingDays] = useState<number[]>([3, 5]); // Wed, Fri
+  const [weeklySchedule, setWeeklySchedule] = useState<WeeklySchedule>(DEFAULT_WEEKLY_SCHEDULE);
+  const [scheduleError, setScheduleError] = useState('');
+  const [businessContact, setBusinessContact] = useState<BusinessContact>(DEFAULT_BUSINESS_CONTACT);
+  const [contactStatus, setContactStatus] = useState('');
+  const [contactError, setContactError] = useState('');
+  const [savingContact, setSavingContact] = useState(false);
   const [calendarEvents, setCalendarEvents] = useState<Record<string, { date: string; message: string }>>({});
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [eventMessage, setEventMessage] = useState('');
@@ -68,25 +85,29 @@ export default function AdminPage({ username, sessionExpiresAt }: AdminPageProps
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [loading, setLoading] = useState(true);
 
-  const DAYS_OF_WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const DAYS_OF_WEEK = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 
   useEffect(() => {
     // Load working days and calendar events
     const loadData = async () => {
       try {
-        const [daysRes, eventsRes] = await Promise.all([
+        const [daysRes, eventsRes, contactRes] = await Promise.all([
           fetch('/api/admin/working-days'),
           fetch('/api/admin/calendar-events'),
+          fetch('/api/admin/business-contact'),
         ]);
 
         if (daysRes.ok) {
           const daysData = await daysRes.json();
-          setWorkingDays(daysData.workingDays);
+          if (Array.isArray(daysData.schedule)) setWeeklySchedule(daysData.schedule);
         }
 
         if (eventsRes.ok) {
           const eventsData = await eventsRes.json();
           setCalendarEvents(eventsData.events || {});
+        }
+        if (contactRes.ok) {
+          setBusinessContact(await contactRes.json());
         }
       } catch (error) {
         console.error('Error loading data:', error);
@@ -103,21 +124,53 @@ export default function AdminPage({ username, sessionExpiresAt }: AdminPageProps
     router.push('/admin/login');
   };
 
-  const handleWorkingDaysChange = async (day: number) => {
-    const newDays = workingDays.includes(day) ? workingDays.filter((d) => d !== day) : [...workingDays, day].sort();
-
+  const saveWeeklySchedule = async (schedule: WeeklySchedule) => {
+    setWeeklySchedule(schedule);
+    setScheduleError('');
     try {
       const res = await fetch('/api/admin/working-days', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ workingDays: newDays }),
+        body: JSON.stringify({ schedule }),
       });
 
-      if (res.ok) {
-        setWorkingDays(newDays);
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setScheduleError(data.message || 'Die Ordinationszeiten konnten nicht gespeichert werden.');
       }
     } catch (error) {
-      console.error('Error updating working days:', error);
+      console.error('Error updating working hours:', error);
+      setScheduleError('Die Ordinationszeiten konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.');
+    }
+  };
+
+  const updateDaySchedule = (dayIndex: number, update: (day: WeeklySchedule[number]) => WeeklySchedule[number]) => {
+    const nextSchedule = weeklySchedule.map((day, index) => index === dayIndex ? update(day) : day);
+    void saveWeeklySchedule(nextSchedule);
+  };
+
+  const saveBusinessContact = async () => {
+    setSavingContact(true);
+    setContactError('');
+    setContactStatus('');
+    try {
+      const response = await fetch('/api/admin/business-contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(businessContact),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setContactError(data.message || 'Die Kontaktdaten konnten nicht gespeichert werden.');
+        return;
+      }
+      setBusinessContact(data);
+      setContactStatus('Kontaktdaten wurden gespeichert.');
+    } catch (error) {
+      console.error('Error saving business contact:', error);
+      setContactError('Die Kontaktdaten konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.');
+    } finally {
+      setSavingContact(false);
     }
   };
 
@@ -233,7 +286,7 @@ export default function AdminPage({ username, sessionExpiresAt }: AdminPageProps
         p: 4,
       }}
     >
-      <Stack spacing={3} sx={{ maxWidth: 1200, mx: 'auto' }}>
+      <Stack gap={3} sx={{ maxWidth: 1200, mx: 'auto' }}>
         {/* Header */}
         <Box
           sx={{
@@ -246,15 +299,15 @@ export default function AdminPage({ username, sessionExpiresAt }: AdminPageProps
         >
           <Box>
             <Typography variant="h3" fontWeight={700} sx={{ mb: 0.5 }}>
-              Admin Dashboard
+              Adminbereich
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Secure administration panel
+              Sicherer Verwaltungsbereich
             </Typography>
           </Box>
 
           <Button variant="outlined" color="error" onClick={handleLogout} sx={{ whiteSpace: 'nowrap' }}>
-            Log out
+            Abmelden
           </Button>
         </Box>
 
@@ -262,13 +315,13 @@ export default function AdminPage({ username, sessionExpiresAt }: AdminPageProps
         <Alert severity="success" variant="filled">
           <Stack spacing={1}>
             <Typography fontWeight={600}>
-              ✓ You are logged in as <strong>{username}</strong>
+              ✓ Herzlich willkommen, Dr. Khayati!
             </Typography>
             <Typography variant="caption">
-              Session expires in {timeRemaining} minutes ({expirationTime.toLocaleTimeString()})
+              Die Sitzung endet in {timeRemaining} Minuten ({expirationTime.toLocaleTimeString('de-AT')})
             </Typography>
           </Stack>
-        </Alert>
+        </Alert>    
 
         {/* Main Content Grid */}
         <Grid container spacing={3}>
@@ -277,23 +330,190 @@ export default function AdminPage({ username, sessionExpiresAt }: AdminPageProps
             <Card sx={{ height: '100%', boxShadow: 2 }}>
               <CardContent>
                 <Typography variant="h6" gutterBottom fontWeight={600}>
-                  📅 Working Days
+                  📅 Ordinationszeiten
                 </Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                  Select the days you work
+                  Legen Sie die Öffnungszeiten für jeden Wochentag fest. Für eine Mittagspause können Sie zusätzliche Zeiträume hinzufügen.
                 </Typography>
-                <Stack spacing={1}>
-                  {DAYS_OF_WEEK.map((day, index) => (
-                    <FormControlLabel
-                      key={index}
-                      control={<Checkbox checked={workingDays.includes(index)} onChange={() => handleWorkingDaysChange(index)} />}
-                      label={day}
-                    />
-                  ))}
+                <Stack divider={<Box sx={{ borderBottom: '1px solid', borderColor: 'divider' }} />}>
+                  {DAYS_OF_WEEK.map((day, dayIndex) => {
+                    const daySchedule = weeklySchedule[dayIndex];
+                    return (
+                      <Box key={day} sx={{ py: 1.5, display: 'flex', alignItems: 'flex-start', gap: 1.5, flexWrap: 'wrap' }}>
+                        <Typography sx={{ width: 96, pt: 1, fontWeight: 500 }}>{day}</Typography>
+                        <FormControlLabel
+                          sx={{ minWidth: 105, mr: 0, pt: 0.25 }}
+                          control={
+                            <Checkbox
+                              checked={!daySchedule.isOpen}
+                              onChange={() => updateDaySchedule(dayIndex, (current) => ({ ...current, isOpen: !current.isOpen }))}
+                              inputProps={{ 'aria-label': `${day} geschlossen` }}
+                            />
+                          }
+                          label="Geschlossen"
+                        />
+                        <Stack spacing={1} sx={{ flex: 1, minWidth: 220 }}>
+                          {daySchedule.isOpen && daySchedule.intervals.map((interval, intervalIndex) => (
+                            <Stack key={`${day}-${intervalIndex}`} direction="row" spacing={1} alignItems="center" flexWrap="wrap">
+                              <TextField
+                                label="Von"
+                                type="time"
+                                size="small"
+                                value={interval.opensAt}
+                                onChange={(event) => updateDaySchedule(dayIndex, (current) => ({
+                                  ...current,
+                                  intervals: current.intervals.map((item, index) => index === intervalIndex ? { ...item, opensAt: event.target.value } : item),
+                                }))}
+                                InputLabelProps={{ shrink: true }}
+                                inputProps={{ step: 300, 'aria-label': `${day}: Öffnet um` }}
+                                sx={{ width: 150 }}
+                              />
+                              <TextField
+                                label="Bis"
+                                type="time"
+                                size="small"
+                                value={interval.closesAt}
+                                onChange={(event) => updateDaySchedule(dayIndex, (current) => ({
+                                  ...current,
+                                  intervals: current.intervals.map((item, index) => index === intervalIndex ? { ...item, closesAt: event.target.value } : item),
+                                }))}
+                                InputLabelProps={{ shrink: true }}
+                                inputProps={{ step: 300, 'aria-label': `${day}: Schließt um` }}
+                                sx={{ width: 150 }}
+                              />
+                              <Button
+                                size="small"
+                                color="error"
+                                aria-label={`Öffnungszeit für ${day} entfernen`}
+                                onClick={() => updateDaySchedule(dayIndex, (current) => ({
+                                  ...current,
+                                  intervals: current.intervals.filter((_, index) => index !== intervalIndex),
+                                }))}
+                                sx={{ minWidth: 36, fontSize: 20 }}
+                              >
+                                −
+                              </Button>
+                            </Stack>
+                          ))}
+                          {daySchedule.isOpen && (
+                            <Button
+                              size="small"
+                              onClick={() => updateDaySchedule(dayIndex, (current) => ({
+                                ...current,
+                                intervals: [...current.intervals, { opensAt: '16:00', closesAt: '20:00' }],
+                              }))}
+                              sx={{ alignSelf: 'flex-start', minWidth: 36, fontSize: 20, lineHeight: 1.2 }}
+                              aria-label={`Öffnungszeit für ${day} hinzufügen`}
+                            >
+                              +
+                            </Button>
+                          )}
+                        </Stack>
+                      </Box>
+                    );
+                  })}
                 </Stack>
+                {scheduleError && <Alert severity="error" sx={{ mt: 2 }}>{scheduleError}</Alert>}
                 <Typography variant="caption" color="text.secondary" sx={{ mt: 2, display: 'block' }}>
-                  Selected: {workingDays.map((d) => DAYS_OF_WEEK[d]).join(', ') || 'None'}
+                  Die Uhrzeiten gelten in der lokalen Zeitzone Ihres Geräts. Änderungen werden automatisch gespeichert.
                 </Typography>
+              </CardContent>
+            </Card>
+          </Grid>
+
+          {/* Google Business Profile Card */}
+          <Grid item xs={12} md={6}>
+            <Card sx={{ height: '100%', boxShadow: 2 }}>
+              <CardContent sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+                <Typography variant="h6" gutterBottom fontWeight={600}>
+                  Google-Unternehmensprofil
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                  Kontaktdaten der Ordination
+                </Typography>
+                <Stack spacing={1.5} sx={{ flex: 1 }}>
+                  <Box>
+                    <Typography variant="subtitle2" color="text.secondary">
+                      Adresse
+                    </Typography>
+                    <TextField
+                      fullWidth
+                      size="small"
+                      margin="dense"
+                      value={businessContact.address}
+                      onChange={(event) => {
+                        setBusinessContact((current) => ({ ...current, address: event.target.value }));
+                        setContactStatus('');
+                      }}
+                      inputProps={{ maxLength: 300 }}
+                    />
+                  </Box>
+                  <Box>
+                    <Typography variant="subtitle2" color="text.secondary">
+                      Telefonnummer
+                    </Typography>
+                    <TextField
+                      fullWidth
+                      size="small"
+                      margin="dense"
+                      type="tel"
+                      value={businessContact.phone}
+                      onChange={(event) => {
+                        setBusinessContact((current) => ({ ...current, phone: event.target.value }));
+                        setContactStatus('');
+                      }}
+                      inputProps={{ maxLength: 40 }}
+                    />
+                  </Box>
+                  <Box>
+                    <Typography variant="subtitle2" color="text.secondary">
+                      Zusätzliche Telefonnummer (optional)
+                    </Typography>
+                    <TextField
+                      fullWidth
+                      size="small"
+                      margin="dense"
+                      type="tel"
+                      value={businessContact.additionalPhone || ''}
+                      onChange={(event) => {
+                        setBusinessContact((current) => ({ ...current, additionalPhone: event.target.value }));
+                        setContactStatus('');
+                      }}
+                      inputProps={{ maxLength: 40 }}
+                    />
+                  </Box>
+                  
+                  <Typography variant="body2" color="text.secondary">
+                    Zum Bearbeiten des Profils melden Sie sich mit dem zugehörigen Google-Konto an.
+                  </Typography>
+                  <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                    <Button variant="contained" onClick={saveBusinessContact} disabled={savingContact}>
+                      {savingContact ? 'Wird gespeichert …' : 'Kontaktdaten speichern'}
+                    </Button>     
+                    <Button
+                      variant="outlined"
+                      href="https://business.google.com/locations"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Profil verwalten
+                    </Button>
+
+                  </Stack>
+                  {contactError && <Alert severity="error">{contactError}</Alert>}
+                  {contactStatus && <Alert severity="success">{contactStatus}</Alert>}
+                  <Box sx={{ flex: 1, display: 'flex', pb: 4 }}>
+                    <Box
+                      component="iframe"
+                      title="Karte mit der Adresse der Ordination"
+                      src={`https://maps.google.com/maps?q=${encodeURIComponent(businessContact.address)}&output=embed`}
+                      width="100%"
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                      sx={{ border: 0, borderRadius: 1, display: 'block', flex: 1, minHeight: 260, mt: 1 }}
+                    />
+                  </Box>
+                </Stack>
               </CardContent>
             </Card>
           </Grid>
@@ -304,23 +524,23 @@ export default function AdminPage({ username, sessionExpiresAt }: AdminPageProps
               <CardContent>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                   <Typography variant="h6" fontWeight={600}>
-                    📆 Year Calendar & Notifications
+                    📆 Jahreskalender und Hinweise
                   </Typography>
                   <Box sx={{ display: 'flex', gap: 1 }}>
                     <Button
                       size="small"
                       onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1))}
                     >
-                      ← Prev
+                      ← Zurück
                     </Button>
                     <Typography sx={{ minWidth: 150, textAlign: 'center', fontWeight: 600 }}>
-                      {currentMonth.toLocaleString('default', { month: 'long', year: 'numeric' })}
+                      {currentMonth.toLocaleString('de-AT', { month: 'long', year: 'numeric' })}
                     </Typography>
                     <Button
                       size="small"
                       onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1))}
                     >
-                      Next →
+                      Weiter →
                     </Button>
                   </Box>
                 </Box>
@@ -349,7 +569,7 @@ export default function AdminPage({ username, sessionExpiresAt }: AdminPageProps
                       const dateStr = day ? getDateString(day) : '';
                       const hasEvent = day && calendarEvents[dateStr];
                       const dayOfWeek = (index % 7);
-                      const isWorkingDay = workingDays.includes(dayOfWeek);
+                      const isWorkingDay = weeklySchedule[dayOfWeek]?.isOpen ?? false;
 
                       return (
                         <Box
@@ -383,80 +603,8 @@ export default function AdminPage({ username, sessionExpiresAt }: AdminPageProps
                 </Box>
 
                 <Typography variant="caption" color="text.secondary" sx={{ mt: 2, display: 'block' }}>
-                  <span style={{ color: '#1976d2' }}>■</span> Working days • <span style={{ color: '#ffc107' }}>■</span> Has notification • Click a day to add/edit notification
+                  <span style={{ color: '#1976d2' }}>■</span> Ordination geöffnet • <span style={{ color: '#ffc107' }}>■</span> Hinweis vorhanden • Tag anklicken, um einen Hinweis hinzuzufügen oder zu bearbeiten
                 </Typography>
-              </CardContent>
-            </Card>
-          </Grid>
-
-          {/* Security Info Card */}
-          <Grid item xs={12} md={6}>
-            <Card sx={{ height: '100%', boxShadow: 2 }}>
-              <CardContent>
-                <Typography variant="h6" gutterBottom fontWeight={600}>
-                  🔐 Security Features
-                </Typography>
-                <Stack spacing={2}>
-                  <Box>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 0.5 }}>
-                      Authentication
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      • PBKDF2 password hashing (200,000 iterations)
-                      <br />• HTTP-Only secure session cookies
-                      <br />• HMAC-SHA256 session tokens
-                      <br />• Server-side validation only
-                    </Typography>
-                  </Box>
-                  <Box>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 0.5 }}>
-                      Protection
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      • Rate limiting (5 attempts per 15 min)
-                      <br />• CSRF protection via SameSite cookies
-                      <br />• XSS prevention via HTTP-only cookies
-                      <br />• Security headers enabled
-                    </Typography>
-                  </Box>
-                </Stack>
-              </CardContent>
-            </Card>
-          </Grid>
-
-          {/* Session Info Card */}
-          <Grid item xs={12} md={6}>
-            <Card sx={{ height: '100%', boxShadow: 2 }}>
-              <CardContent>
-                <Typography variant="h6" gutterBottom fontWeight={600}>
-                  ⏱️ Session Information
-                </Typography>
-                <Stack spacing={2}>
-                  <Box>
-                    <Typography variant="subtitle2" color="text.secondary">
-                      Current User
-                    </Typography>
-                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                      {username}
-                    </Typography>
-                  </Box>
-                  <Box>
-                    <Typography variant="subtitle2" color="text.secondary">
-                      Session Expires
-                    </Typography>
-                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                      {expirationTime.toLocaleString()} ({timeRemaining}m remaining)
-                    </Typography>
-                  </Box>
-                  <Box>
-                    <Typography variant="subtitle2" color="text.secondary">
-                      Session Type
-                    </Typography>
-                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                      HTTP-Only Cookie (server-validated)
-                    </Typography>
-                  </Box>
-                </Stack>
               </CardContent>
             </Card>
           </Grid>
@@ -464,30 +612,30 @@ export default function AdminPage({ username, sessionExpiresAt }: AdminPageProps
           {/* Event Dialog */}
           <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} maxWidth="sm" fullWidth>
             <DialogTitle>
-              {selectedDate ? `Notification for ${selectedDate}` : 'Add Notification'}
+              {selectedDate ? `Hinweis für ${new Date(`${selectedDate}T00:00:00`).toLocaleDateString('de-AT')}` : 'Hinweis hinzufügen'}
             </DialogTitle>
             <DialogContent sx={{ pt: 2 }}>
               <TextField
                 autoFocus
                 margin="dense"
-                label="Notification Message"
+                label="Mitteilung"
                 fullWidth
                 multiline
                 rows={4}
                 value={eventMessage}
                 onChange={(e) => setEventMessage(e.target.value)}
-                placeholder="Enter a message to display to patients on this date..."
+                placeholder="Geben Sie eine Mitteilung für Patientinnen und Patienten ein …"
               />
             </DialogContent>
             <DialogActions>
               {calendarEvents[selectedDate || ''] && (
                 <Button onClick={handleDeleteEvent} color="error">
-                  Delete
+                  Löschen
                 </Button>
               )}
-              <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
+              <Button onClick={() => setDialogOpen(false)}>Abbrechen</Button>
               <Button onClick={handleSaveEvent} variant="contained">
-                Save
+                Speichern
               </Button>
             </DialogActions>
           </Dialog>
@@ -496,7 +644,7 @@ export default function AdminPage({ username, sessionExpiresAt }: AdminPageProps
         {/* Footer */}
         <Box sx={{ mt: 4, pt: 2, borderTop: '1px solid #e0e0e0' }}>
           <Typography variant="caption" color="text.secondary" display="block">
-            This is a secure admin area. All access is logged and validated server-side.
+            Dies ist ein geschützter Adminbereich. Jeder Zugriff wird protokolliert und serverseitig geprüft.
           </Typography>
         </Box>
       </Stack>

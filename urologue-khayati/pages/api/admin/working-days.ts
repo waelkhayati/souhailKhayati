@@ -1,74 +1,48 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import fs from 'fs';
-import path from 'path';
+import { getDatabase } from '../../../lib/database';
 import { isAdminAuthenticated, getSecurityHeaders } from '../../../lib/admin-auth';
+import { DEFAULT_WEEKLY_SCHEDULE, parseWeeklySchedule } from '../../../lib/working-hours';
 
-const DATA_DIR = path.join(process.cwd(), '.data');
-const WORKING_DAYS_FILE = path.join(DATA_DIR, 'working-days.json');
-
-// Ensure data directory exists
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-}
-
-const DEFAULT_WORKING_DAYS = [3, 5]; // Wednesday (3) and Friday (5), 0-6 (Sun-Sat)
-
-function getWorkingDays(): number[] {
-  try {
-    if (fs.existsSync(WORKING_DAYS_FILE)) {
-      const data = fs.readFileSync(WORKING_DAYS_FILE, 'utf-8');
-      return JSON.parse(data);
-    }
-  } catch (error) {
-    console.error('Error reading working days:', error);
-  }
-  return DEFAULT_WORKING_DAYS;
-}
-
-function saveWorkingDays(days: number[]): boolean {
-  try {
-    fs.writeFileSync(WORKING_DAYS_FILE, JSON.stringify(days, null, 2));
-    return true;
-  } catch (error) {
-    console.error('Error saving working days:', error);
-    return false;
-  }
-}
-
-export default function handler(req: NextApiRequest, res: NextApiResponse) {
-  // Set security headers
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   Object.entries(getSecurityHeaders()).forEach(([key, value]) => {
     res.setHeader(key, value);
   });
 
-  if (!isAdminAuthenticated(req)) {
-    return res.status(401).json({ message: 'Unauthorized' });
-  }
-
   res.setHeader('Cache-Control', 'no-store');
+  const sql = getDatabase();
 
   if (req.method === 'GET') {
-    // Retrieve working days
-    const workingDays = getWorkingDays();
-    return res.status(200).json({ workingDays });
+    try {
+      const rows = await sql`SELECT days FROM working_days WHERE id = 1`;
+      const schedule = parseWeeklySchedule(rows[0]?.days) ?? DEFAULT_WEEKLY_SCHEDULE;
+      return res.status(200).json({ schedule });
+    } catch (error) {
+      console.error('Error reading working days from database:', error);
+      return res.status(500).json({ message: 'Die Ordinationszeiten konnten nicht geladen werden.' });
+    }
   }
 
   if (req.method === 'POST') {
-    // Update working days
-    const { workingDays } = req.body;
-
-    if (!Array.isArray(workingDays) || !workingDays.every((d) => typeof d === 'number' && d >= 0 && d <= 6)) {
-      return res.status(400).json({ message: 'Invalid working days format. Must be array of numbers 0-6.' });
+    if (!(await isAdminAuthenticated(req))) {
+      return res.status(401).json({ message: 'Nicht angemeldet.' });
     }
 
-    const success = saveWorkingDays(workingDays);
-    if (success) {
-      return res.status(200).json({ message: 'Working days updated successfully', workingDays });
-    } else {
-      return res.status(500).json({ message: 'Failed to save working days' });
+    const schedule = parseWeeklySchedule(req.body?.schedule);
+    if (!schedule) return res.status(400).json({ message: 'Ungültige Ordinationszeiten. Bitte prüfen Sie Wochentage und Zeiträume.' });
+
+    try {
+      await sql`
+        INSERT INTO working_days (id, days)
+        VALUES (1, ${JSON.stringify(schedule)}::jsonb)
+        ON CONFLICT (id) DO UPDATE SET days = EXCLUDED.days
+      `;
+      return res.status(200).json({ message: 'Ordinationszeiten wurden gespeichert.', schedule });
+    } catch (error) {
+      console.error('Error saving working days to database:', error);
+      return res.status(500).json({ message: 'Die Ordinationszeiten konnten nicht gespeichert werden.' });
     }
   }
 
   res.setHeader('Allow', 'GET, POST');
-  return res.status(405).json({ message: 'Method not allowed' });
+  return res.status(405).json({ message: 'Diese Anfragemethode ist nicht zulässig.' });
 }

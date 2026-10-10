@@ -8,7 +8,7 @@ export default function Footer() {
 
   const i18n = React.useContext(I18nContext);
   const router = useRouter();
-  const currentLocale = router.locale || router.defaultLocale || 'de-DE';
+  const currentLocale = router.locale || router.defaultLocale || 'de-AT';
 
   return (
     <>
@@ -40,7 +40,7 @@ export default function Footer() {
               disableUnderline
               className={style.langSelect}
             >
-              <MenuItem value="de-DE">Deutsch</MenuItem>
+              <MenuItem value="de-AT">Deutsch (Österreich)</MenuItem>
               <MenuItem value="en-US">English</MenuItem>
               <MenuItem value="fr-FR">Français</MenuItem>
               <MenuItem value="ar_001">العربية</MenuItem>

@@ -1,7 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { getDatabase } from '../../../lib/database';
 import {
   createAdminSessionToken,
-  getAdminConfig,
+  getAdminSessionSecret,
   setAdminCookie,
   verifyPassword,
   getClientIp,
@@ -10,7 +11,7 @@ import {
   getSecurityHeaders,
 } from '../../../lib/admin-auth';
 
-export default function handler(req: NextApiRequest, res: NextApiResponse) {
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   // Set security headers
   Object.entries(getSecurityHeaders()).forEach(([key, value]) => {
     res.setHeader(key, value);
@@ -40,24 +41,23 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
   }
 
   try {
-    const { username: expectedUsername, passwordHash, sessionSecret } = getAdminConfig();
+    const sql = getDatabase();
+    const admins = await sql`SELECT username, password_hash FROM admin_credentials WHERE id = 1 LIMIT 1`;
+    const admin = admins[0] as { username: string; password_hash: string } | undefined;
 
-    if (username.toLowerCase() !== expectedUsername.toLowerCase() || !verifyPassword(password, passwordHash)) {
+    if (!admin || username.toLowerCase() !== admin.username.toLowerCase() || !verifyPassword(password, admin.password_hash)) {
       recordFailedLoginAttempt(clientIp);
       return res.status(401).json({ message: 'Invalid username or password.' });
     }
 
-    const sessionToken = createAdminSessionToken(expectedUsername, sessionSecret);
+    const sessionToken = createAdminSessionToken(admin.username, await getAdminSessionSecret());
     setAdminCookie(res, sessionToken);
 
     res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json({ ok: true, redirectTo: '/admin' });
   } catch (error) {
     return res.status(500).json({
-      message:
-        error instanceof Error
-          ? error.message
-          : 'Admin authentication is not configured correctly.',
+      message: 'Admin authentication is not configured correctly.',
     });
   }
 }
