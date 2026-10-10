@@ -2822,10 +2822,6 @@ react-transition-group@^4.4.5:
   dependencies:
     loose-envify "^1.1.0"
 
-recaptcha-v2v3@peterwby/react-recaptcha-x:
-  version "1.1.19"
-  resolved "git+ssh://git@github.com/peterwby/react-recaptcha-x.git#efca4522ffef91739e05bb4f8d7f56f1cd97a63b"
-
 reflect.getprototypeof@^1.0.6, reflect.getprototypeof@^1.0.9:
   version "1.0.10"
   resolved "https://registry.npmjs.org/reflect.getprototypeof/-/reflect.getprototypeof-1.0.10.tgz"
