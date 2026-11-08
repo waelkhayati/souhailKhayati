@@ -45,6 +45,7 @@ export default function Doctor() {
             <li>{i18n.english}</li>
             <li>{i18n.french}</li>
             <li>{i18n.arabic}</li>
+            <li>{i18n.italian}</li>
           </ul>
           <br />
           <p style={{ fontWeight: 600 }}>{i18n.memberships}</p>

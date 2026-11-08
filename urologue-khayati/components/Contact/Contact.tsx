@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import style from './contact.module.css'
 import { Stack, Box, Button, TextField, Alert, useMediaQuery, FormHelperText } from '@mui/material'
 import { I18nContext } from '../../pages/_app'
@@ -6,6 +6,8 @@ import { useForm } from 'react-hook-form';
 import { z, ZodError } from 'zod';
 import emailjs from '@emailjs/browser';
 import Snackbar from '@mui/material/Snackbar';
+import { useRouter } from 'next/router';
+import { useOpeningHours } from '../../lib/use-opening-hours';
 import {
   EReCaptchaV2Size,
   EReCaptchaV2Theme,
@@ -27,6 +29,27 @@ export default function Contact() {
 
   const i18n = React.useContext(I18nContext);
   const mobile = useMediaQuery('(max-width: 768px)');
+  const router = useRouter();
+  const openingHours = useOpeningHours(
+    router.locale || 'de-AT',
+    i18n.our_work_hours_2,
+    i18n.closed,
+    i18n.by_telephone_appointment
+  );
+  const [businessContact, setBusinessContact] = useState({
+    address: 'Marktplatz 4, 1. Stock, 8071 Hausmannstätten, Austria',
+    phone: '+43 664 1441636',
+    additionalPhone: '',
+  });
+
+  useEffect(() => {
+    fetch('/api/admin/business-contact')
+      .then((response) => response.ok ? response.json() : null)
+      .then((contact) => {
+        if (contact?.address && contact?.phone) setBusinessContact(contact);
+      })
+      .catch((error) => console.error('Could not load business contact details:', error));
+  }, []);
 
  
   const { register, handleSubmit, formState: { errors }, reset, setError } = useForm({
@@ -45,6 +68,7 @@ export default function Contact() {
   const [snackOpen, setSnackOpen] = useState(false)
   const [captchaIsDone, setCaptchaIsDone] = useState(false)
   const [captchaError, setCaptchaError] = useState(false)
+  const [captchaKey, setCaptchaKey] = useState(0)
 
   const captchaCallback = () => {
     setCaptchaIsDone(true) 
@@ -63,7 +87,7 @@ export default function Contact() {
           .then((result) => {
             console.log(result.text);
             reset(); // Reset the form after successful submission
-            grecaptcha.reset();
+            setCaptchaKey((key) => key + 1);
             setCaptchaIsDone(false)
             setSnackOpen(true)
           })
@@ -128,7 +152,7 @@ export default function Contact() {
         <Stack className={style.mapContainer}>
 
           <iframe
-            src='https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2721.504865389473!2d15.5050420761614!3d46.99105903028104!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x476fb48318ca6e37%3A0x23a180f8aee5ebe1!2sMarktpl.%204%2F1%2C%208071%20Hausmannst%C3%A4tten%2C%20Austria!5e0!3m2!1sen!2stn!4v1684680200515!5m2!1sen!2stn'
+            src={`https://maps.google.com/maps?q=${encodeURIComponent(businessContact.address)}&output=embed`}
             width="100%" 
             height="100%" 
             loading='lazy'
@@ -142,11 +166,14 @@ export default function Contact() {
            <h1>{i18n.email}</h1>
            <p>ordination@urologe-khayati.at</p>
            <h1>{i18n.address}</h1>
-           <p>Marktplatz 4, 1. Stock, 8071 Hausmannstätten</p>
+           <p>{businessContact.address}</p>
            <h1>{i18n.phone}</h1>
-           <p>+43 664 1441636 </p>
+           <p><a href={`tel:${businessContact.phone.replace(/[^\d+]/g, '')}`}>{businessContact.phone}</a></p>
+           {businessContact.additionalPhone && (
+             <p><a href={`tel:${businessContact.additionalPhone.replace(/[^\d+]/g, '')}`}>{businessContact.additionalPhone}</a></p>
+           )}
            <h1>{i18n.our_work_hours}</h1>
-           <p >{i18n.our_work_hours_2}</p> 
+           <p style={{ whiteSpace: 'pre-line' }}>{openingHours}</p>
         </Stack>
 
         
@@ -194,6 +221,7 @@ export default function Contact() {
                   hideV3Badge={true}
                 >
                   <ReCaptchaV2
+                    key={captchaKey}
                     callback={captchaCallback}
                     theme={EReCaptchaV2Theme.Light}
                     size={EReCaptchaV2Size.Normal}

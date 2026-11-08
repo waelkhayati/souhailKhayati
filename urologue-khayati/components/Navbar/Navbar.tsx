@@ -1,14 +1,8 @@
-import {
-  FormControl,
-  MenuItem,
-  Select,
-  SelectChangeEvent,
-  Stack,
-  useMediaQuery,
-} from "@mui/material";
-import React, { useEffect, useState } from "react";
-import style from "./navbar.module.css";
-import { I18nContext } from "../../pages/_app";
+import { FormControl, MenuItem, Select, SelectChangeEvent, Stack, useMediaQuery } from '@mui/material';
+import React, { useEffect, useState } from 'react';
+import style from './navbar.module.css';
+import { I18nContext } from '../../pages/_app';
+import { useRouter } from 'next/router';
 
 type NavbarProps = {
   activePage: string;
@@ -17,7 +11,9 @@ type NavbarProps = {
 
 export default function Navbar({ activePage, onPageChange }: NavbarProps) {
   const i18n = React.useContext(I18nContext);
-  const mobile = useMediaQuery("(max-width:768px)");
+  const mobile = useMediaQuery('(max-width:768px)');
+  const router = useRouter();
+  const currentLocale = router.locale || router.defaultLocale || 'de-AT';
 
   const [scrolled, setScrolled] = useState(false);
 
@@ -35,65 +31,58 @@ export default function Navbar({ activePage, onPageChange }: NavbarProps) {
     onPageChange(selectedPage);
   };
 
+  const handleLocaleChange = (event: SelectChangeEvent) => {
+    const locale = event.target.value as string;
+    router.push(router.pathname, router.asPath, { locale });
+  };
+
+  const languagePicker = (
+    <Stack direction="row" alignItems="center" spacing={1} className={style.langWrap}>
+      <span className={style.langLabel}>{i18n.language}:</span>
+      <FormControl variant="standard" size="small">
+        <Select
+          value={currentLocale}
+          onChange={handleLocaleChange}
+          disableUnderline
+          className={style.langSelect}
+          inputProps={{ 'aria-label': i18n.language }}
+          MenuProps={{ disableScrollLock: true }}
+        >
+          <MenuItem value="de-AT">Deutsch (Österreich)</MenuItem>
+          <MenuItem value="en-US">English</MenuItem>
+          <MenuItem value="fr-FR">Français</MenuItem>
+          <MenuItem value="it-IT">Italiano</MenuItem>
+          <MenuItem value="ar_001">العربية</MenuItem>
+        </Select>
+      </FormControl>
+    </Stack>
+  );
+
   return (
     <>
       {!mobile ? (
-        <Stack
-          direction="row"
-          spacing={5}
-          justifyContent="center"
-          className={`${style.container} ${scrolled ? style.glass : ""}`}
-        >
-          <span
-            className={`${style.button} ${activePage === "home" ? style.selected : ""}`}
-            onClick={() => onPageChange("home")}
-          >
-            {i18n.homepage}
-          </span>
-          {/* <span className={`${style.button} ${activePage === 'ordination' ? style.selected : ''}`} onClick={() => onPageChange('ordination')}>{i18n.ordination}</span> */}
-          <span
-            className={`${style.button} ${activePage === "wahlarzt" ? style.selected : ""}`}
-            onClick={() => onPageChange("wahlarzt")}
-          >
-            {i18n.practice}
-          </span>
-          <span
-            className={`${style.button} ${activePage === "arzt" ? style.selected : ""}`}
-            onClick={() => onPageChange("arzt")}
-          >
-            {i18n.doctor}
-          </span>
-          <span
-            className={`${style.button} ${activePage === "leistungen" ? style.selected : ""}`}
-            onClick={() => onPageChange("leistungen")}
-          >
-            {i18n.services}
-          </span>
-          <span
-            className={`${style.button} ${activePage === "kontakt" ? style.selected : ""}`}
-            onClick={() => onPageChange("kontakt")}
-          >
-            {i18n.contact}
-          </span>
+        <Stack direction="row" alignItems="center" justifyContent="space-between" className={`${style.container} ${scrolled?style.glass:''}`}>
+          <span className={style.spacer} />
+          <Stack direction="row" spacing={0} justifyContent="center" className={style.navLinks}>
+            <span className={`${style.button} ${activePage === 'home' ? style.selected : ''}`} onClick={() => onPageChange('home')}>{i18n.homepage}</span>
+            {/* <span className={`${style.button} ${activePage === 'ordination' ? style.selected : ''}`} onClick={() => onPageChange('ordination')}>{i18n.ordination}</span> */}
+            <span className={`${style.button} ${activePage === 'wahlarzt' ? style.selected : ''}`} onClick={() => onPageChange('wahlarzt')}>{i18n.practice}</span>
+            <span className={`${style.button} ${activePage === 'arzt' ? style.selected : ''}`} onClick={() => onPageChange('arzt')}>{i18n.doctor}</span>
+            <span className={`${style.button} ${activePage === 'leistungen' ? style.selected : ''}`} onClick={() => onPageChange('leistungen')}>{i18n.services}</span>
+            <span className={`${style.button} ${activePage === 'kontakt' ? style.selected : ''}`} onClick={() => onPageChange('kontakt')}>{i18n.contact}</span>
+          </Stack>
+          {languagePicker}
         </Stack>
       ) : (
-        <Stack className={`${style.container} ${scrolled ? style.glass : ""}`}>
-          <FormControl sx={{ m: 0, minWidth: 120 }}>
+        <Stack direction="row" alignItems="center" justifyContent="space-between" className={`${style.container} ${scrolled?style.glass:''}`}>
+          <FormControl className={style.mobileNavControl}>
             <Select
-              sx={
-                scrolled
-                  ? {
-                      color: "var(--primary)",
-                      fontWeight: "500",
-                      margin: "0 auto",
-                    }
-                  : { color: "white", fontWeight: "500", margin: "0 auto" }
-              }
+              sx={scrolled?{ color: "var(--primary)", fontWeight: "500" }:{ color: "white", fontWeight: "500" }}
               variant="standard"
               value={activePage}
               onChange={handleChange}
               displayEmpty
-              inputProps={{ "aria-label": "Without label" }}
+              inputProps={{ 'aria-label': i18n.homepage }}
               disableUnderline
             >
               <MenuItem value="home">{i18n["homepage"].toUpperCase()}</MenuItem>
@@ -110,6 +99,7 @@ export default function Navbar({ activePage, onPageChange }: NavbarProps) {
               </MenuItem>
             </Select>
           </FormControl>
+          {languagePicker}
         </Stack>
       )}
     </>

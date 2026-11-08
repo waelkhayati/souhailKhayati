@@ -32,3 +32,20 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+
+## Admin access
+
+This project includes a protected admin area at `/admin` and a login page at `/admin/login`.
+
+Set `DATABASE_URL` in your local environment. Admin username, password hash, and session-signing secret are initialized and stored in the database by the setup command below.
+
+Run `npm run db:setup` from the app directory to initialize the database and securely enter the initial admin credentials. The password is hashed before it is stored, and a random session-signing secret is generated automatically.
+
+The admin page is protected with:
+
+- HTTP-only, secure cookie session
+- PBKDF2 password verification
+- Server-side validation on every request
+- No trusted auth state in browser JavaScript
+
+Do not commit real credentials into version control. Use your deployment platform's secret environment variables instead.

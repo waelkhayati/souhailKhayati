@@ -1,13 +1,15 @@
 import React from 'react'
 import styles from './practice.module.css';
 import { Swiper, SwiperSlide } from "swiper/react";
+// @ts-ignore Swiper's stylesheet import may not have TypeScript declarations.
 import "swiper/css";
-import {  EffectFade, Autoplay } from "swiper";
+import { Autoplay } from "swiper";
 import { Stack } from '@mui/material';
-import 'swiper/css/effect-fade';
 import Image from 'next/image'
+import { I18nContext } from '../../pages/_app';
 
 export default function Practice() {
+  const i18n = React.useContext(I18nContext);
   return (
     <>
     <Swiper
@@ -15,14 +17,13 @@ export default function Practice() {
       spaceBetween={30}
       loop={true}
       className={styles.swiper}
-      modules={[EffectFade, Autoplay]}
+      modules={[Autoplay]}
       autoplay={{
         delay: 4000,
         disableOnInteraction: false,
       }}
       speed={1000}
       centeredSlides={true}
-      effect={'fade'}
     >
       <SwiperSlide className={styles.swiperSlide}>
         <Image width={2000} height={450} loading='lazy' src="/assets/office1.jpg" alt='Bürobild'/>
@@ -41,29 +42,30 @@ export default function Practice() {
       </SwiperSlide>
     </Swiper>
     <Stack className={styles.text}>
-        <h1>Was ist ein Wahlarzt?</h1>
-        <p>Als Wahlarzt für Urologie, Andrologie, Radioonkologie und Strahlentherapie stehe ich in <b>keinem Vertragsverhältnis</b> mit den gemäß §2 Kassenordinationen oder privaten Krankenkassen. In der Behandlung unterliege ich als Wahlarzt keinen von den Sozialversicherungsträgern auferlegten Einschränkungen und Kontingentierungen. Sie erhalten nach jeder Ordination eine separate Honorarnote mit Auflistung der getätigten Untersuchungen. Diese <b>Honorarnote</b> können Sie bei Ihrer Krankenkasse einreichen, wo <b>bis zu 80% der Kosten</b> ersetzt werden. Sprechen Sie mit Ihrer Krankenkassa, denn als Patient steht Ihnen nach österreichischer Rechtslage eine Kostenrückerstattung zu. Sollten Sie über eine private Krankenversicherung verfügen, können Sie je nach Vertrag den Differenzbetrag von Ihrer Zusatzversicherung rückfordern.</p>
+        <h1>{i18n.what_is_a_private_doctor}</h1>
+        <p>{i18n.as_a_private_physician_specializing_in_urology_andrology_radiation_oncology}</p>
         <br />
-        <p>Warum zu einem Wahlarzt?</p>
-        <p>Als Wahlarzt kann ich Ihnen jene Zeit und Aufmerksamkeit bieten, die Sie vielleicht in einer überfüllten Kassenordination nicht erhalten können. Zudem entstehen Ihnen durch eine rasche und direkte Terminvereinbarung keine unnötigen Wartezeiten. Sie können sich mit Ihren Fragen und Problemen direkt an mich wenden. Dabei ist es mir ein großes Anliegen, dass Sie sich bei mir gut aufgehoben fühlen.</p>
+        <p>{i18n.why_go_to_a_private_doctor}</p>
+        <p>{i18n.as_a_private_physician_i_can_offer_you_that_time_and_attention}</p>
         <br />
-        <p>Vorteile im Überblick:</p>
+        <p>{i18n.advantages_at_a_glance}</p>
         <ul>
-          <li>Flexible und schnelle Terminvereinbarung</li>
-          <li>Keine Wartezeiten</li>
-          <li>Ausreichend Zeit für vertrauliche Gespräche, Diagnostik und Therapie</li>
-          <li>Persönliche Betreuung - keine Vertretungsärzte</li>
-          <li>Bei Bedarf rasche Anbindung an die Uniklinik-Graz oder LKH Hochsteiermark Standort Leoben mit eventuell Organisation einer bevorstehenden Operation</li>
-          <li>Vorsorge, Therapie und Nachsorge aus einer Hand</li>
+          <li>{i18n.flexible_and_quick_appointment_scheduling}</li>
+          <li>{i18n.no_waiting_times}</li>
+          <li>{i18n.sufficient_time_for_confidential_discussions}</li>
+          <li>{i18n.personal_care_no_substitute_doctors}</li>
+          <li>{i18n.rapid_connection_to_the_university_hospital_graz_if_needed}</li>
+          <li>{i18n.prevention_therapy_and_aftercare_from_a_single_source}</li>
         </ul>
         <br />
-        <p>Benötige ich eine Überweisung?</p>
-        <p>Nein. Eine Überweisung des Hausarztes oder von einem anderen Facharzt ist nicht unbedingt erforderlich. Sollten Sie jedoch eine haben, dann nehmen Sie sie bitte mit, da wertvolle Informationen zu Ihren Beschwerden gelegentlich aufgelistet sind.</p>
+        <p>{i18n.do_i_need_a_bank_transfer}</p>
+        <p>{i18n.a_referral_from_the_family_doctor}</p>
         <br />
-        <p>Bekomme ich von Ihnen Rezepte?</p>
-        <p>Selbstverständlich! Als Wahlarzt habe ich eine Rezepturbefugnis und kann Ihnen ein Wahlarztrezept mit Stempel ausstellen. Dieses können Sie wie ein Kassenrezept nach Bezahlung der Rezeptgebühr (<b>aktuell 6,85 Euro</b>) in jeder Apotheke einlösen.</p>
-
-        <p><b>Sollten Sie noch weitere Fragen haben, so steht Ihnen das freundliche Rezeptionspersonal in der Ordination oder ich persönlich via Email gerne zur Verfügung.</b></p>
+        <p>{i18n.can_i_get_recipes_from_you}</p>
+        <p>{i18n.medications_are_stored_as_e_prescriptions}</p>
+        <br />
+        <p>{i18n.as_a_private_physician_i_have_the_authority_to_prescribe_medication}</p>
+        <p><b>{i18n.should_you_have_any_further_questions}</b></p>
     </Stack>
   </>
   )

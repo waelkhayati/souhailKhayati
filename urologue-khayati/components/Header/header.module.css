@@ -24,6 +24,44 @@
     cursor: pointer;
 }
 
+.arabicLogo{
+    gap: 1rem;
+}
+
+.arabicLogo .image{
+    width: auto;
+    flex-shrink: 0;
+    align-self: center;
+    object-fit: contain;
+}
+
+.arabicLogo .arabicName{
+    direction: ltr;
+    margin: 0 0 0.75rem;
+    text-align: left;
+}
+
+.arabicLogo .arabicTagline{
+    direction: rtl;
+    margin: 0;
+    text-align: right;
+}
+
+.brandTranslation{
+    color: var(--secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    margin-left: 1rem;
+    text-align: left;
+}
+
+.arabicLogo .arabicBrandTranslation{
+    direction: rtl;
+    margin: 0;
+    text-align: right;
+}
+
 .text{
     font-weight: 600;
     /* font-family: "Dosis", sans-serif; */
