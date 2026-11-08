@@ -1,91 +1,82 @@
-.container img{
-    border-radius: 10px;
+.container > img{
+    display: block;
     width: 100%;
-    height: auto;
-    max-height: 350px;
+    height: clamp(300px, 43vw, 540px);
     object-fit: cover;
+    object-position: center 45%;
+    border-radius: 26px;
+    box-shadow: var(--shadow-soft);
 }
 
 .section1{
-    padding: 40px;
+    position: relative;
+    width: min(82%, 1082px);
+    margin: -76px auto 72px;
+    padding: clamp(28px, 5vw, 58px);
+    border: 1px solid rgba(217, 228, 226, 0.8);
+    border-radius: 22px;
+    background: var(--surface);
+    box-shadow: 0 18px 48px rgba(39, 86, 116, 0.1);
 }
 
 .section1 h1{
-    content: "Dr.";
     text-wrap: balance;
-    font-size: 38px;
-    color: var(--primary);
+    font-size: clamp(1.9rem, 3.5vw, 3rem);
+    color: var(--black);
     font-weight: 600;
-    margin: 10px 0;
-    /* font-family: "Dosis", sans-serif; */
+    letter-spacing: -0.045em;
+    line-height: 1.15;
+    margin: 0 0 22px;
 }
 
 .section1 p{
     font-weight: 400;
     color: var(--secondary);
-    font-size: 100%;
-    margin: 10px 0;
+    font-size: 1rem;
+    margin: 12px 0;
 }
-
 
 .section1 span{
-    font-weight: 400;
-    font-size: 100%;
-    margin: 10px 0;
+    display: inline-flex;
+    align-items: center;
+    margin-top: 18px;
+    padding: 11px 18px;
+    border-radius: 999px;
+    background: var(--soft-accent);
+    font-weight: 600;
+    font-size: 0.92rem;
     cursor: pointer;
-    color: var(--primary);
+    color: var(--primary-dark);
+    transition: background 180ms ease, transform 180ms ease;
 }
-.container span:hover{
-    text-decoration: underline;
+
+.section1 span:hover{
+    background: #d5eafa;
+    transform: translateY(-1px);
 }
 
 .section2{
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 50px;
-    justify-content: space-evenly;
-    max-width: 1000px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px;
+    max-width: 1080px;
     margin: 0 auto;
 }
 
-@media screen and (max-width: 1200px) {
+@media screen and (max-width: 768px) {
     .section1{
-        padding: 50px 200px  50px 0;
+        width: calc(100% - 28px);
+        margin: -42px auto 42px;
+        padding: 28px 22px;
+        border-radius: 18px;
     }
-    .section1 h1{
-        font-size: 30px;
-    }
-    .section1 p, .section1 a{
-        font-size: 92%;
+
+    .section1 p{
+        font-size: 0.94rem;
     }
 
     .section2{
-        max-width: none;
-        margin: 0;
+        grid-template-columns: 1fr;
+        gap: 18px;
     }
 }
-
-@media screen and (max-width: 1070px) {
-    .section1{
-        padding: 50px 200px  50px 0;
-    }
-    .section1 h1{
-        font-size: 30px;
-    }
-    .section1 p, .section1 a{
-        font-size: 92%;
-    }
-}
-    
-@media screen and (max-width: 786px) {
-    .section1{
-        padding: 30px 0;
-    }
-    .section1 h1{
-        font-size: 24px;
-    }
-    .section1 p, .section1 a{
-        font-size: 85%;
-    } 
-} 
