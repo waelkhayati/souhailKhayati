@@ -1,11 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import style from './contact.module.css'
 import { Stack, Box, Button, TextField, Alert, useMediaQuery, FormHelperText } from '@mui/material'
 import { I18nContext, LanguageContext } from '../../pages/_app'
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import emailjs from '@emailjs/browser';
 import Snackbar from '@mui/material/Snackbar';
 import { useOpeningHours } from '../../lib/use-opening-hours';
 import {
@@ -64,44 +63,53 @@ export default function Contact() {
     },
   });
 
-  const formRef = useRef<HTMLFormElement>(null);
-
   const [submissionStatus, setSubmissionStatus] = useState<'success' | 'error' | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [captchaIsDone, setCaptchaIsDone] = useState(false)
+  const [captchaToken, setCaptchaToken] = useState('')
   const [captchaError, setCaptchaError] = useState(false)
   const [captchaKey, setCaptchaKey] = useState(0)
 
-  const captchaCallback = () => {
-    setCaptchaIsDone(true) 
-    setCaptchaError(false)
+  const captchaCallback = (result: string | false | Error) => {
+    if (typeof result === 'string') {
+      setCaptchaToken(result);
+      setCaptchaError(false);
+    } else {
+      setCaptchaToken('');
+      if (result instanceof Error) {
+        console.error('CAPTCHA verification could not be completed:', result);
+      }
+    }
   }
 
-  const onSubmit = async () => {
-    if (!captchaIsDone) {
+  const onSubmit = async (values: ContactFormValues) => {
+    if (!captchaToken) {
       setCaptchaError(true);
-      return;
-    }
-
-    if (!formRef.current) {
-      console.error('Contact form could not be submitted because its form element is unavailable.');
-      setSubmissionStatus('error');
       return;
     }
 
     setIsSubmitting(true);
     setSubmissionStatus(null);
     try {
-      await emailjs.sendForm('service_3im0rvj', 'template_ysueh9o', formRef.current, 'uehMzW-i4ZMBt8lLc');
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...values, captchaToken }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Contact request failed with status ${response.status}`);
+      }
+
       reset();
       setCaptchaKey((key) => key + 1);
-      setCaptchaIsDone(false);
+      setCaptchaToken('');
       setCaptchaError(false);
       setSubmissionStatus('success');
     } catch (error) {
-      console.error('Contact form submission failed:', error);
+      console.error('Contact form submission failed:', error instanceof Error ? error.message : error);
       setCaptchaKey((key) => key + 1);
-      setCaptchaIsDone(false);
+      setCaptchaToken('');
+      setCaptchaError(false);
       setSubmissionStatus('error');
     } finally {
       setIsSubmitting(false);
@@ -115,15 +123,6 @@ export default function Contact() {
 
     setSubmissionStatus(null);
   };
-
-  // ReactDOM.render(
-  //   <ReCAPTCHA
-  //           sitekey=''
-  //           onChange={()=>{setCaptchaIsDone(true), setCaptchaError(false)}}
-  //         />, 
-  //         document.getElementsByClassName("captcha")
-  // )
-
 
   return (
     <>
@@ -144,16 +143,16 @@ export default function Contact() {
           />
         </Stack>
         <Stack className={style.details}>
-           <h1>{i18n.email}</h1>
+           <h2>{i18n.email}</h2>
            <p>ordination@urologe-khayati.at</p>
-           <h1>{i18n.address}</h1>
+           <h2>{i18n.address}</h2>
            <p>{businessContact.address}</p>
-           <h1>{i18n.phone}</h1>
+           <h2>{i18n.phone}</h2>
            <p><a href={`tel:${businessContact.phone.replace(/[^\d+]/g, '')}`}>{businessContact.phone}</a></p>
            {businessContact.additionalPhone && (
              <p><a href={`tel:${businessContact.additionalPhone.replace(/[^\d+]/g, '')}`}>{businessContact.additionalPhone}</a></p>
            )}
-           <h1>{i18n.our_work_hours}</h1>
+           <h2>{i18n.our_work_hours}</h2>
            <p style={{ whiteSpace: 'pre-line' }}>{openingHours}</p>
         </Stack>
 
@@ -167,7 +166,7 @@ export default function Contact() {
           <img src="/assets/ordination.jpg" alt=""/>
         </Stack> */}
         
-          <form ref={formRef} className={style.form} onSubmit={handleSubmit(onSubmit)}>  
+          <form className={style.form} onSubmit={handleSubmit(onSubmit)}>
 
             <TextField
               {...register("name")} id="name" name="name" label={i18n.name} variant="outlined" fullWidth type='name'
@@ -229,25 +228,25 @@ export default function Contact() {
         </Stack>
 
       <Stack className={style.imprint}>
-          <h3>{i18n.imprint_and_legal_information}</h3>
+          <h2>{i18n.imprint_and_legal_information}</h2>
           <p><b>Informationen und Offenlegung gemäß § 25 MedienG, §5 (1) ECG § 63 GewO und § 14 UGB</b></p><br />
           <p><b>Betreiber der Webseite: </b>Dr. Souhail Khayati</p><br />
           <p><b>Anschrift: </b>Marktplatz 4, 8071, Hausmannstätten, Österreich</p><br />
           <p><b>Kontaktdaten: </b></p>
           <p>Telefon: +43 664 1441636</p>
           <p>Email: <a href="mailto:ordination@urologe-khayati.at">ordination@urologe-khayati.at</a>  </p><br />
-          <p><b>Anwendbare Rechtsvorschrift: </b> <a href="www.ris.bka.gv.at">www.ris.bka.gv.at</a></p><br />
+          <p><b>Anwendbare Rechtsvorschrift: </b> <a href="https://www.ris.bka.gv.at/">www.ris.bka.gv.at</a></p><br />
           <p><b>Berufsbezeichnung: </b>Wahlarztordination</p><br />
           <p><b>Online Streitbeilegung: </b>Verbraucher mit einer Niederlassung in Österreich oder einem sonstigen Vertragsstaat der ODR-VO, haben die Möglichkeit bei Problemen hinsichtlich des entgeltlichen Kaufs von Waren oder Dienstleistungen die Online-Streitbelegung der Europäischen Kommission über folgende Plattform in Anspruch zu nehmen <a href="https://ec.europa.eu/consumers/odr">https://ec.europa.eu/consumers/odr</a></p><br />
           <p><b>Urheberrecht: </b>Die auf dieser Webseite zur Verfügung gestellten Inhalte unterliegen, soweit dies rechtlich möglich ist, diversen Schutzrechten (z.B dem Urheberrecht). Eine Verwendung oder Verbreitung von bereitgestelltem Material, bedarf der schriftlichen Zustimmung des Webseitenbetreibers.</p><br />
           <p><b>Haftungsausschluss: </b>Der Betreiber dieser Webseite hat alle Inhalte sowie ausgehende Links mit größtmöglichem Sorgfaltsmaßstab kontrolliert und ausgewählt. Trotzdem wird keine Haftung für den Inhalt externer Webseiten übernommen. Für diesen ist ausschließlich deren jeweiliger Betreiber verantwortlich. Für den Fall, dass Sie auf ausgehende Links aufmerksam werden, welche auf eine Seite mit rechtswidriger Tätigkeit oder rechtswidrigem Inhalt verweisen, ersuchen wir um entsprechenden Hinweis an die obig angeführte Email-Adresse, um betroffene Inhalt umgehend nach § 17 (2) ECG zu entfernen. </p><br />
           <p>Die Urheberrechte Dritter werden vom Betreiber dieser Webseite mit größter Sorgfalt beachtet. Sollten Sie auf eine Urheberrechtsverletzung aufmerksam werden, ersuchen wir auch um einen entsprechenden Hinweis. Bei Bekanntwerden derartiger Rechtsverletzungen wird der Webseitenbetreiber den betroffenen Inhalt umgehend entfernen.</p>
           <br />
-          <h3>Datenschutzerklärung</h3>
+          <h2>Datenschutzerklärung</h2>
           <p>In folgender Datenschutzerklärung informieren wir Sie über die wichtigsten Aspekte der Datenverarbeitung im Rahmen unserer Webseite. Wir erheben und verarbeiten personenbezogene Daten nur auf Grundlage der gesetzlichen Bestimmungen (Datenschutzgrundverordnung, Telekommunikationsgesetz 2003). </p><br />
           <p>Sobald Sie als Benutzer auf unsere Webseite zugreifen oder diese besuchen wird Ihre IP-Adresse, Beginn sowie Beginn und Ende der Sitzung erfasst. Dies ist technisch bedingt und stellt somit ein berechtigtes Interesse iSv Art 6 Abs 1 lit f DSGVO. </p><br />
           <p><b>Kontakt mit uns</b></p>
-          <p>Wenn Sie uns, entweder über unser Kontaktformular auf unserer Webseite, oder per Email kontaktieren, dann werden die von Ihnen an uns übermittelten Daten zwecks Bearbeitung Ihrer Anfrage oder für den Fall von weiteren Anschlussfragen für sechs Monate bei uns gespeichert. Es erfolgt, ohne Ihre Einwilligung, keine Weitergabe Ihrer übermittelten Daten.</p><br />
+          <p>Wenn Sie uns über das Kontaktformular oder per E-Mail kontaktieren, verarbeiten wir Ihre Angaben zur Bearbeitung Ihrer Anfrage. Bei Nutzung des Kontaktformulars werden die Angaben zur Zustellung an unseren E-Mail-Dienstleister Resend übermittelt; Google reCAPTCHA wird zur Spam-Prüfung verwendet. Die Daten werden nur so lange aufbewahrt, wie dies für die Bearbeitung und gemäß den gesetzlichen Aufbewahrungspflichten erforderlich ist. Weitere Informationen finden Sie in den Datenschutzhinweisen von <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noreferrer">Resend</a> und <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Google</a>.</p><br />
           <p><b>Cookies</b></p>    
           <p>Unsere Website verwendet so genannte Cookies. Dabei handelt es sich um kleine Textdateien, die mit Hilfe des Browsers auf Ihrem Endgerät abgelegt werden. Sie richten keinen Schaden an. Wir nutzen Cookies dazu, unser Angebot nutzerfreundlich zu gestalten. Einige Cookies bleiben auf Ihrem Endgerät gespeichert, bis Sie diese löschen. Sie ermöglichen es uns, Ihren Browser beim nächsten Besuch wiederzuerkennen. Wenn Sie dies nicht wünschen, so können Sie Ihren Browser so einrichten, dass er Sie über das Setzen von Cookies informiert und Sie dies nur im Einzelfall erlauben. Bei der Deaktivierung von Cookies kann die Funktionalität unserer Website eingeschränkt sein.</p><br />
           <p><b>Google Maps</b></p>

@@ -1,52 +1,53 @@
 .head h1 {
-  font-size: 52px;
-  /* font-family: "Dosis", sans-serif; */
+  font-size: clamp(2rem, 3.8vw, 3.2rem);
   font-weight: 600;
-  margin-top: 20px;
-  color: var(--primary);
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+  margin: 0 0 24px;
+  color: var(--black);
 }
 .head{
-    align-items: flex-start; 
+    align-items: flex-start;
+    gap: 34px;
 }
 .container{
-align-items: flex-start; }
+    align-items: flex-start;
+}
 
 .text{
-    min-height: 2000;
-    background-color: white;
-    padding: 0 30px;
-    border-radius: 10px;
+    min-width: 0;
+    background-color: var(--surface);
+    padding: clamp(26px, 4vw, 48px);
+    border: 1px solid rgba(217, 228, 226, 0.8);
+    border-radius: 22px;
+    box-shadow: 0 12px 34px rgba(39, 86, 116, 0.06);
 }
 
 .head p,
 .head ul,
 .head li {
-  font-size: 16px;
+  font-size: 0.96rem;
   font-weight: 400;
   color: var(--secondary);
-  margin: 5px 0;
+  margin: 8px 0;
   font-family: "Inter", sans-serif;
 }
 
 .profile_pic {
-  width: 300px;
-  height: auto;
-  border-radius: 10px;
+  width: min(300px, 28vw);
+  height: 360px;
+  border-radius: 20px;
   object-fit: cover;
-  margin-right: 30px;
- /*   -webkit-mask-image:-webkit-gradient(linear, left top, left bottom, from(rgba(0,0,0,1)),rgba(0,0,0,1),rgba(0,0,0,1), to(rgba(0,0,0,0)));
-    mask-image: linear-gradient(to bottom, rgba(0,0,0,1),rgba(0,0,0,1),rgba(0,0,0,1), rgba(0,0,0,0));*/
-    
+  box-shadow: var(--shadow-soft);
 }
 
 
 .profile {
   position: sticky;
-  top: 120px;
+  top: 104px;
   align-self: flex-start;
   height: fit-content;
-  background-color: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
-
+  background-color: transparent;
 }
 
 
@@ -99,12 +100,13 @@ align-items: flex-start; }
 }
 
 .logos > div {
-  width: 300px;
+  width: min(100%, 300px);
 }
 
 .pubtitle {
   font-weight: 500 !important;
   font-style: italic;
+  color: var(--black) !important;
 }
 
 .pubauth {
@@ -113,11 +115,21 @@ align-items: flex-start; }
 }
 
 @media screen and (max-width: 768px) {
-  .profile_pic {
-    max-width: 300px;
+  .head{
+    gap: 22px;
+  }
+
+  .text{
     width: 100%;
-    max-height: auto;
-    aspect-ratio: 1/1;
+    padding: 26px 22px;
+    border-radius: 18px;
+  }
+
+  .profile_pic {
+    max-width: 280px;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4/4.5;
     margin: 0 auto;
     float: none;
     object-position: top;
@@ -129,20 +141,25 @@ align-items: flex-start; }
     margin: 0 auto 20px auto;
     float: none;
   }
-  .head h1 {
-    font-size: 28px;
+
+  .logos > div {
+    width: 100%;
+  }
+
+  .OGU img,
+  .EAU img,
+  .AND img,
+  .OGRO img {
+    margin: 24px 12px;
+    max-width: calc(100% - 24px);
+  }
+
+  .AND img {
+    width: min(200px, calc(100% - 24px));
   }
   .head p,
   .head ul,
   .head li {
-    font-size: 14px;
+    font-size: 0.9rem;
   }
-  .container {
-    padding: 0 0px 20px 0px;
-  }
-
-  /* .OGU img, .EAU img, .AND img, .OGRO img{
-        filter: grayscale(0%) opacity(1);
-
-    } */
 }

@@ -20,16 +20,21 @@ export const LanguageContext = createContext<{
 
 const supportedLocales: SupportedLocale[] = ['de-AT', 'en-US', 'fr-FR', 'it-IT', 'ar_001'];
 
+function getSupportedLocale(locale?: string): SupportedLocale {
+  return supportedLocales.includes(locale as SupportedLocale)
+    ? (locale as SupportedLocale)
+    : 'de-AT';
+}
+
 export default function MyApp({ Component, pageProps }: AppProps) {
-  
-  require('dotenv').config()
-  const [showChild, setShowChild] = useState(false);
+  const router = useRouter();
   const [isPreviewBannerVisible, setIsPreviewBannerVisible] = useState(true);
-  const [selectedLocale, setSelectedLocale] = useState<SupportedLocale>('de-AT');
+  const [selectedLocale, setSelectedLocale] = useState<SupportedLocale>(() =>
+    getSupportedLocale(router.locale)
+  );
   const gitBranch = process.env.NEXT_PUBLIC_GIT_BRANCH?.replace(/^refs\/heads\//, '');
   const showPreviewBanner = gitBranch !== 'main';
 
-  const router = useRouter();
   const locale = selectedLocale;
   let i18n;
 
@@ -52,16 +57,30 @@ export default function MyApp({ Component, pageProps }: AppProps) {
   }
 
   useEffect(() => {
+    if (!router.isReady) {
+      return;
+    }
+
+    const routeLocale = getSupportedLocale(router.locale);
+    if (routeLocale !== 'de-AT') {
+      setSelectedLocale(routeLocale);
+      return;
+    }
+
     try {
       const savedLocale = window.localStorage.getItem('selectedLanguage');
       if (savedLocale && supportedLocales.includes(savedLocale as SupportedLocale)) {
         setSelectedLocale(savedLocale as SupportedLocale);
+        if (savedLocale !== routeLocale) {
+          router.replace(router.asPath, router.asPath, { locale: savedLocale }).catch((error) => {
+            console.error('Could not open the saved language route:', error);
+          });
+        }
       }
     } catch (error) {
       console.error('Could not load the saved language preference:', error);
     }
-    setShowChild(true);
-  }, []);
+  }, [router, router.isReady, router.locale]);
 
   const changeLocale = (newLocale: SupportedLocale) => {
     setSelectedLocale(newLocale);
@@ -70,28 +89,26 @@ export default function MyApp({ Component, pageProps }: AppProps) {
     } catch (error) {
       console.error('Could not save the selected language preference:', error);
     }
+    if (router.locale !== newLocale) {
+      router.push(router.asPath, router.asPath, { locale: newLocale }).catch((error) => {
+        console.error('Could not open the selected language route:', error);
+      });
+    }
   };
 
   useEffect(() => {
     if (locale?.startsWith("ar")) {
       document.documentElement.setAttribute("dir", "rtl");
-      document.documentElement.setAttribute("lang", "ar");
+      document.documentElement.setAttribute("lang", locale.replace('_', '-'));
     } else {
       document.documentElement.setAttribute("dir", "ltr");
-      document.documentElement.setAttribute("lang", locale.split(/[-_]/)[0]);
+      document.documentElement.setAttribute("lang", locale.replace('_', '-'));
     }
   }, [locale]);
 
 
-  if (!showChild) {
-    return null;
-  }
-
-  if (typeof window === "undefined") {
-    return <></>;
-  } else {
-    return (
-      <LanguageContext.Provider value={{ locale: selectedLocale, setLocale: changeLocale }}>
+  return (
+    <LanguageContext.Provider value={{ locale: selectedLocale, setLocale: changeLocale }}>
       <I18nContext.Provider value={i18n}>
         {showPreviewBanner && isPreviewBannerVisible ? (
           <div
@@ -172,7 +189,6 @@ export default function MyApp({ Component, pageProps }: AppProps) {
         <NotificationPopup />
         <Component {...pageProps} />
       </I18nContext.Provider>
-      </LanguageContext.Provider>
-    );
-  }
+    </LanguageContext.Provider>
+  );
 }

@@ -17,7 +17,6 @@ interface TabPanelProps {
 
 function TabPanel(props: TabPanelProps) {
   const { children, value, index, ...other } = props;
-  const mobile = useMediaQuery('(max-width: 786px)');
 
   return (
     <div
@@ -28,8 +27,8 @@ function TabPanel(props: TabPanelProps) {
       {...other}
     >
       {value === index && (
-        <Box sx={mobile?{pt: 3}:{p:3}}>
-          <Typography>{children}</Typography>
+        <Box>
+          <Typography component="div">{children}</Typography>
         </Box>
       )}
     </div>
@@ -43,47 +42,41 @@ function a11yProps(index: number) {
   };
 }
 
-export default function VerticalTabs() {
+export default function VerticalTabs({ initialTab }: { initialTab: number }) {
   
   const router = useRouter();
   const i18n = React.useContext(I18nContext);
   const tablet = useMediaQuery('(max-width: 1020px)');
-  const [value, setValue] = React.useState(0);
+  const mobile = useMediaQuery('(max-width: 786px)');
+  const [value, setValue] = React.useState(initialTab);
 
 
   React.useEffect(() => {
-    const queryTab = new URLSearchParams(window.location.search).get('tab');
-    if (queryTab) {
-      setValue(parseInt(queryTab));
-    }
-  }, []);
+    setValue(initialTab);
+  }, [initialTab]);
 
 
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
     setValue(newValue);
-    const page = "leistungen";
     router.push({
-      pathname: router.pathname,
-      query: {
-        ...router.query,
-        tab: newValue,
-        page: page,
-      },
+      pathname: '/leistungen',
+      query: newValue === 0 ? {} : { tab: newValue },
     });
   };
 
 
   return (
-    <Box sx={{ borderRadius: '10px', flexGrow: 1, bgcolor: 'background.paper', display: 'flex', height: 'auto', pb:'40px' }} style={tablet ? { flexDirection: 'column' } : { flexDirection: 'row' }}>
+    <Box className={style.layout}>
     <Tabs
       className={style.tabs}
       orientation={tablet ? 'horizontal' : 'vertical'}
       variant="scrollable"
+      scrollButtons={mobile}
+      allowScrollButtonsMobile
       value={value}
       onChange={handleChange}
       aria-label="Vertical tabs example"
       sx={{
-        flexDirection: 'row',
         '.Mui-selected': { color: 'var(--primary) !important', fontWeight: '600' },
         '.MuiTabs-indicator': { backgroundColor: 'var(--primary)' },
         '.MuiTabs-scrollButtons': { display: 'flex' },

@@ -13,6 +13,14 @@ const nextConfig = {
     defaultLocale: "de-AT",
     localeDetection: false,
   },
+  async rewrites() {
+    return [
+      { source: '/leistungen', destination: '/?page=leistungen' },
+      { source: '/wahlarzt', destination: '/?page=wahlarzt' },
+      { source: '/arzt', destination: '/?page=arzt' },
+      { source: '/kontakt', destination: '/?page=kontakt' },
+    ];
+  },
 };
 
 module.exports = nextConfig;
