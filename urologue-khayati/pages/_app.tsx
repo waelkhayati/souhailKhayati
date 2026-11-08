@@ -13,6 +13,9 @@ export default function MyApp({ Component, pageProps }: AppProps) {
   
   require('dotenv').config()
   const [showChild, setShowChild] = useState(false);
+  const [isPreviewBannerVisible, setIsPreviewBannerVisible] = useState(true);
+  const gitBranch = process.env.NEXT_PUBLIC_GIT_BRANCH?.replace(/^refs\/heads\//, '');
+  const showPreviewBanner = gitBranch !== 'main';
 
   const router = useRouter();
   const locale = router.locale;
@@ -60,6 +63,45 @@ export default function MyApp({ Component, pageProps }: AppProps) {
   } else {
     return (
       <I18nContext.Provider value={i18n}>
+        {showPreviewBanner && isPreviewBannerVisible ? (
+          <div
+            role="status"
+            style={{
+              backgroundColor: '#c62828',
+              color: '#fff',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontFamily: 'Inter, sans-serif',
+              fontSize: '0.875rem',
+              fontWeight: 600,
+              padding: '0.625rem 1rem',
+              position: 'relative',
+            }}
+          >
+            This is a preview website
+            <button
+              type="button"
+              aria-label="Dismiss preview banner"
+              onClick={() => setIsPreviewBannerVisible(false)}
+              style={{
+                position: 'absolute',
+                right: '0.75rem',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                background: 'transparent',
+                border: 0,
+                color: 'inherit',
+                cursor: 'pointer',
+                fontSize: '1.25rem',
+                lineHeight: 1,
+                padding: '0.25rem',
+              }}
+            >
+              ×
+            </button>
+          </div>
+        ) : null}
         <Script
           strategy="lazyOnload"
           src={`https://www.googletagmanager.com/gtag/js?id=G-15HZMM1001`}
