@@ -21,12 +21,10 @@ export default function Navbar({ activePage, onPageChange }: NavbarProps) {
     const onScroll = () => {
       setScrolled(window.scrollY > 40);
     };
-    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
-
-  
 
   const handleChange = (event: SelectChangeEvent) => {
     const selectedPage = event.target.value;
@@ -87,12 +85,18 @@ export default function Navbar({ activePage, onPageChange }: NavbarProps) {
               inputProps={{ 'aria-label': i18n.homepage }}
               disableUnderline
             >
-              <MenuItem value="home">{i18n['homepage'].toUpperCase()}</MenuItem>
+              <MenuItem value="home">{i18n["homepage"].toUpperCase()}</MenuItem>
               {/* <MenuItem value="ordination">{i18n['ordination'].toUpperCase()}</MenuItem> */}
-              <MenuItem value="wahlarzt">{i18n['practice'].toUpperCase()}</MenuItem>
-              <MenuItem value="arzt">{i18n['doctor'].toUpperCase()}</MenuItem>
-              <MenuItem value="leistungen">{i18n['services'].toUpperCase()}</MenuItem>
-              <MenuItem value="kontakt">{i18n['contact'].toUpperCase()}</MenuItem>
+              <MenuItem value="wahlarzt">
+                {i18n["practice"].toUpperCase()}
+              </MenuItem>
+              <MenuItem value="arzt">{i18n["doctor"].toUpperCase()}</MenuItem>
+              <MenuItem value="leistungen">
+                {i18n["services"].toUpperCase()}
+              </MenuItem>
+              <MenuItem value="kontakt">
+                {i18n["contact"].toUpperCase()}
+              </MenuItem>
             </Select>
           </FormControl>
           {languagePicker}
