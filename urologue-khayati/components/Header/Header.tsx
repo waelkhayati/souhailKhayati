@@ -1,7 +1,7 @@
 import React from 'react'
 import { Box, Stack, useMediaQuery } from '@mui/material'
 import style from './header.module.css'
-import { I18nContext } from '../../pages/_app'
+import { I18nContext, LanguageContext } from '../../pages/_app'
 import { useRouter } from 'next/router';
 import Image from 'next/image'
 import { useOpeningHours } from '../../lib/use-opening-hours';
@@ -9,11 +9,12 @@ import { useOpeningHours } from '../../lib/use-opening-hours';
 export default function Header() {
 
   const i18n = React.useContext(I18nContext);
+  const { locale } = React.useContext(LanguageContext);
   const mobile = useMediaQuery('(max-width:786px)');
   const router = useRouter();
-  const isArabic = router.locale === 'ar_001';
+  const isArabic = locale === 'ar_001';
   const openingHours = useOpeningHours(
-    router.locale || 'de-AT',
+    locale,
     i18n.our_work_hours_2,
     i18n.closed,
     i18n.by_telephone_appointment
