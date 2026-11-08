@@ -5,6 +5,7 @@ require("../styles/globals.css");
 import CookieConsent from "react-cookie-consent";
 import Script from "next/script";
 import dynamic from "next/dynamic";
+import ClinicAssistant from "../components/ClinicAssistant";
 
 const NotificationPopup = dynamic(() => import("../components/NotificationPopup"), { ssr: false });
 
@@ -188,6 +189,7 @@ export default function MyApp({ Component, pageProps }: AppProps) {
         </CookieConsent>
         <NotificationPopup />
         <Component {...pageProps} />
+        <ClinicAssistant />
       </I18nContext.Provider>
     </LanguageContext.Provider>
   );
