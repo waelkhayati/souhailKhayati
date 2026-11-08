@@ -1,132 +1,202 @@
 .text1{
-    font-size: 1rem;
-    color: white ;
+    min-width: 0;
+    font-size: 0.92rem;
+    color: white;
     text-align: left;
-    line-height: 1.5rem;
+    line-height: 1.8;
     font-family: 'Inter', sans-serif;
     font-weight: 400;
 }
-.link{
-    color: white;
-    text-decoration: underline;
-    font-size: 0.75rem;
-    color: white ;
-    text-align: center;
-    line-height: 1.5rem;
-    font-family: 'Inter', sans-serif;
-    font-weight: 400;
-    background-color: var(--secondary);
-    padding-left: 3px;
 
+.link{
+    width: fit-content;
+    color: white !important;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-weight: 600;
 }
 
 .copyright{
-    font-size: 0.75rem;
-    color: white ;
-    text-align: center;
-    line-height: 1.5rem;
-    font-family: 'Inter', sans-serif;
-    font-weight: 400;
-    background-color: var(--secondary);
-    padding: 10px;
-    margin: 0 auto;
     display: flex;
-    justify-content: center;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    min-width: 0;
+    margin: 0;
+    color: rgba(255, 255, 255, 0.88);
+    text-align: left;
+    font-size: 0.78rem;
+    line-height: 1.6;
+    font-weight: 400;
+}
+
+.credit{
+    margin-left: 8px;
 }
 
 .bottom{
-    background-color: var(--secondary);
+    background: var(--primary-dark);
 }
  
-
 .bottomInner{
-    width: 90%;
-    margin: 0 auto;
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
-    padding: 10px 0;
+    gap: 20px 32px;
+    width: calc(100% - 64px);
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 18px 0;
 }
 
 .langWrap{
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 8px;
+    min-width: 0;
 }
 
 .langLabel{
-    color: white;
+    flex-shrink: 0;
+    color: rgba(255, 255, 255, 0.88);
     font-size: 0.85rem;
 }
 
-.langSelect .MuiSelect-select{
-    color: white;
-        font-size: 0.75rem;
-
-    padding-right: 12px;
+.langControl{
+    min-width: 0;
+    max-width: 100%;
 }
 
-/* Ensure Select text and icon are white */
 .langSelect,
-.langSelect .MuiSelect-select,
-.langSelect .MuiSelect-select:focus,
-.langSelect .MuiInputBase-root,
-.langSelect .MuiInputBase-input{
+.langSelect :global(.MuiSelect-select),
+.langSelect :global(.MuiInputBase-input){
     color: white !important;
-        font-size: 0.75rem;
-
-}
-.langSelect .MuiSvgIcon-root{
-    color: white !important;
-        font-size: 0.75rem;
-
+    font-size: 0.8rem !important;
 }
 
+.langSelect :global(.MuiSelect-select){
+    max-width: min(230px, calc(100vw - 120px));
+    overflow: hidden;
+    padding-right: 28px !important;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.langSelect :global(.MuiSvgIcon-root){
+    color: white !important;
+    font-size: 1.1rem;
+}
+
+.langSelect :global(.MuiInput-underline:before),
+.langSelect :global(.MuiInput-underline:after){
+    border-bottom: 0 !important;
+}
 
 .text2{
+    min-width: 0;
     font-size: 1rem;
-    color: white ;
+    color: white;
     text-align: right;
-    line-height: 1.5rem;
+    line-height: 1.7;
     font-family: 'Inter', sans-serif;
     font-weight: 400;
 }
 
+.siteLinks{
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.siteLink{
+    color: white;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    text-decoration: none;
+}
+
+.siteLink:hover,
+.siteLink:focus-visible{
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
 .container{
-    height: 10vh;
-    width: 90%;
-    padding: 5%;
+    min-height: 200px;
+    width: 100%;
+    padding: 48px max(32px, calc((100% - 1360px) / 2));
     margin: 0 auto;
     display: flex;
+    align-items: center;
     justify-content: space-between;
     flex-direction: row;
+    gap: 32px;
     background-color: var(--primary);
 }
 
-@media screen and (max-width: 1200px) {
+@media screen and (max-width: 900px) {
     .container{
-        padding-bottom: 0;
-        height: max-content;
-        width: 90%;
+        padding: 36px 32px;
         flex-direction: column;
-        justify-content: center;
+        align-items: center;
+        gap: 20px;
     }
+
     .text1, .text2{
         text-align: center;
-        margin-bottom: 20px;
     }
-}
-    
-@media screen and (max-width: 1020px) {
-    .container{
-        width: 90%;
+
+    .siteLinks{
+        align-items: center;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .text2{
+        font-size: 0.94rem;
     }
 }
 
-@media screen and (max-width: 786px) {
+@media screen and (max-width: 640px) {
+    .container{
+        padding: 30px 18px;
+    }
+
     .text1, .text2{
-        line-height: 1rem;
-        font-size: 0.75rem;
-    } 
+        font-size: 0.86rem;
+    }
+
+    .bottomInner{
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        gap: 12px;
+        width: calc(100% - 36px);
+        padding: 16px 0 18px;
+    }
+
+    .copyright{
+        justify-content: center;
+        text-align: center;
+        font-size: 0.72rem;
+    }
+
+    .credit{
+        margin-left: 0;
+    }
+
+    .langWrap{
+        justify-content: center;
+    }
+
+    .langLabel{
+        font-size: 0.78rem;
+    }
+
+    .langSelect,
+    .langSelect :global(.MuiSelect-select),
+    .langSelect :global(.MuiInputBase-input){
+        font-size: 0.76rem !important;
+    }
 }
     

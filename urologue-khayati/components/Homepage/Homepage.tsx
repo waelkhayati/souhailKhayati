@@ -1,58 +1,25 @@
-import React, { useEffect } from 'react'
+import React from 'react';
 import style from './homepage.module.css'
 import { Stack, Box } from '@mui/material'
 import Card from './Card/Card'
 import { I18nContext } from '../../pages/_app'
-import Services from '../Services/Services'
-import Practice from '../Practice/Practice'
-import { useRouter } from 'next/router'
 import Image from 'next/image'
+import Link from 'next/link';
 
-type HomepageProps = {
-  activePage: string,
-  onPageChange: (page: string) => void;
-}
-
-export default function Homepage(props: HomepageProps) {
-
-  const router = useRouter();
+export default function Homepage() {
 
   const i18n = React.useContext(I18nContext);
-
-  const [activePage, setActivePage] = React.useState('home');
-  const navigateToServices = (tab: string) => {
-    router.push({
-      pathname: router.pathname,
-      query: { 
-        page: 'leistungen',
-        tab: tab
-       },
-    });
-  };
-
-  const navigateToPractice = () => {
-    router.push({
-      pathname: router.pathname,
-      query: { 
-        ...router.query,
-        page: 'wahlarzt' 
-      },
-    });
-  };
-
-
-  useEffect(() => {
-    if (router.query.page) {
-      setActivePage(router.query.page as string);
-    }
-  }, [router.query]);
-
-
   return (
     <>
-    {activePage === 'home' && (
       <Stack className={style.container}>
-        <Image loading='lazy' height={350} width={2000} src="/assets/hero.jpg" alt="man_and_woman_lying_on_pillows_while_looking_at_each_other"/>
+        <Image
+          priority
+          sizes="(max-width: 768px) 100vw, 1360px"
+          height={350}
+          width={2000}
+          src="/assets/hero.jpg"
+          alt="Ein Mann und eine Frau liegen nebeneinander auf Kissen."
+        />
         <Stack className={style.section1}>
           <h1>{i18n.welcome_to_my_private_ordination_intro}</h1>
           <p>{i18n.in_my_ordination}</p>
@@ -61,47 +28,44 @@ export default function Homepage(props: HomepageProps) {
           <p>{i18n.operations_are_currently}</p>
           <p>{i18n.our_ordination_in_Hausmannstatten}</p>
           <p>{i18n.no_matter_what}</p>
-          <span onClick={navigateToPractice}>{i18n.more_about_our_practice}</span>
+          <Link href="/wahlarzt">{i18n.more_about_our_practice}</Link>
         </Stack>
         <Box className={style.section2}>
           <Card 
             image={'/assets/andrology.jpg'} 
-            alt={''} 
+            alt={i18n.urology}
             title={i18n.urology} 
             description={i18n.urology_is_a_broad_field} 
             link={i18n.more_about_urology} 
-            linkRef={() => navigateToServices('0')}
+            href="/leistungen"
           />
           <Card 
             image={'/assets/urology.jpg'} 
-            alt={''} 
+            alt={i18n.andrology}
             title={i18n.andrology} 
             description={i18n.Andrology_is_a_medical_specialty} 
             link={i18n.more_about_andrology} 
-            linkRef={() => navigateToServices('1')}
+            href="/leistungen?tab=1"
           />
           
           <Card 
             image={'/assets/radio_therapy.jpg'} 
-            alt={''} 
+            alt={i18n.radiation_therapy}
             title={i18n.radiation_therapy}
             description={i18n.urooncology_is_a_medical_specialty}  
             link={i18n.more_about_radiation_therapy} 
-            linkRef={() => navigateToServices('2')}
+            href="/leistungen?tab=2"
           />
           <Card 
             image={'/assets/radio_oncology.jpg'} 
-            alt={''}
+            alt={i18n.radiation_oncology}
             title={i18n.radiation_oncology } 
             description={i18n.Radiation_oncology_and_radiation_therapy_is_a_medical_specialty} 
             link={i18n.more_about_radiation_oncology} 
-            linkRef={() => navigateToServices('3')}
+            href="/leistungen?tab=3"
           />
         </Box>
       </Stack>
-      )}
-      {activePage === 'leistungen' && <Services />}
-      {activePage === 'wahlarzt' && <Practice />}
     </>
   )
 }

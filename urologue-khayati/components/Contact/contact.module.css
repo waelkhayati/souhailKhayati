@@ -1,43 +1,44 @@
 .container{
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 5%;
-    padding: 0 0 40px 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+    gap: clamp(24px, 4vw, 48px);
+    padding: 0;
     margin: 0;
-    width: calc(100% - 40px);
-    align-items: center;
+    width: 100%;
+    align-items: stretch;
 }
 
 .mapContainer{
-    width: 50%;
-    height: 400px;
-    border-radius: 10px;
+    width: 100%;
+    min-height: 340px;
+    border-radius: 22px;
     position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-soft);
 }
 
 .map{
     border: 0;
-    border-radius: 10px;
+    border-radius: 22px;
 }
 
 .details{
-    width: 45%;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    margin-bottom: 20px;
+    padding: 8px 0;
 }
 
 .details h1{
-    font-size: 28px;
-    /* font-family: "Dosis", sans-serif; */
+    font-size: 1rem;
     font-weight: 600;
-    margin-top: 20px;
+    margin: 18px 0 6px;
+    color: var(--black);
 }
 
 .details p{
-    font-size: 16px;
+    font-size: 0.94rem;
     font-weight: 400;
     color: var(--secondary);
     margin: 0;
@@ -45,12 +46,12 @@
 
 .imprint{
     border-top: solid 1px var(--tertiary);
-    margin-top: 50px;
-    padding: 50px 0;
+    margin-top: 40px;
+    padding: 36px 0;
 }
 
 .imprint p{
-    font-size: 12px;
+    font-size: 0.78rem;
     font-weight: 400;
     color: var(--secondary);
     margin: 0;
@@ -58,54 +59,36 @@
 
 .imprint h3{
     /* font-family: "Dosis", sans-serif; */
-    font-size: 24px;
+    font-size: 1.5rem;
     font-weight: 600;
 }
 
-@media screen  and (max-width: 1020px) {
+@media screen and (max-width: 900px) {
     .container{
-        padding: 0 20px 40px 20px;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
     }
-    .details h1{
-        font-size: 24px;
-        margin-bottom: 0;
-    }
-    .details p{
-        font-size: 14px;
-        margin-bottom: 0;
-        max-width: 400px;
-        margin: 0 auto;
-    }
-}
-    
 
-@media screen and (max-width: 786px) {
-    .container{
-        flex-direction: column-reverse;
-        padding: 0 10px 40px 10px;
-        width: calc(100% - 20px);
-    }
     .mapContainer{
-        width: 100%;
-        height: 300px;
+        min-height: clamp(240px, 48vw, 340px);
     }
+
     .details{
-        width: 100%;
-        text-align: center;
-        margin-bottom: 40px;
+        padding: 0;
     }
-  
 }
 
 
 .container2{
     display: flex;
-    flex-direction: row;
-    margin-bottom: 40px;
-    width: calc(100% - 80px);
-    padding: 20px;
-    background-color: white;
-    border-radius: 10px;
+    flex-direction: column;
+    margin: 36px 0 0;
+    width: 100%;
+    padding: clamp(24px, 4vw, 46px);
+    background-color: var(--surface);
+    border: 1px solid rgba(217, 228, 226, 0.8);
+    border-radius: 22px;
+    box-shadow: 0 12px 34px rgba(39, 86, 116, 0.06);
 }
 
 .image{
@@ -125,15 +108,16 @@
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 30px;
+    gap: 22px;
     
 }
 
 .title{
-    font-size: 38px;
-    /* font-family: "Dosis", sans-serif; */
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
     font-weight: 600;
     color: var(--black);
+    letter-spacing: -0.04em;
+    margin: 0 0 10px;
 
 }
 
@@ -146,19 +130,15 @@
 
 @media screen and (max-width: 1020px) {
     .image{
-        width: 0%;
-    }
-    .image img{
-        height: 500px;
+        width: 100%;
     }
 }
 
 @media screen and (max-width: 786px) {
 
     .container2{
-        flex-direction: column-reverse;
-        padding: 0 10px 40px 10px;
-        width: calc(100% - 20px);
+        padding: 24px 18px;
+        border-radius: 18px;
     }
 
     .form{
@@ -168,30 +148,14 @@
     .image{
         width: 100%;
         height: 5%;
-
     }
     .image img{
-        height: 50vw
-    }
-
-    .title{
-        padding: 0 10px;
-        font-size: 28px;
+        width: 100%;
+        height: auto;
+        max-height: 320px;
     }
 
     .description{
         font-size: 14px;
-    }
-
-    .header{
-        padding: 0;
-    }
-
-    .title2{
-        margin-bottom: 10px;
-    }
-
-    .description2{
-        margin-bottom: 20px;
     }
 }

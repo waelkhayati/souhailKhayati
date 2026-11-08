@@ -1,66 +1,144 @@
+.layout{
+    display: grid;
+    grid-template-columns: 252px minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(20px, 3vw, 36px);
+    width: 100%;
+    padding: clamp(18px, 2.5vw, 30px);
+    margin-bottom: 40px;
+    background: var(--surface);
+    border: 1px solid rgba(217, 228, 226, 0.8);
+    border-radius: 22px;
+    box-shadow: 0 12px 34px rgba(39, 86, 116, 0.06);
+}
+
 .content{
-    width: 90%;
+    width: 100%;
+    min-width: 0;
 }
 
 .tabs{
+    position: sticky;
+    top: 104px;
+    align-self: start;
     display: flex;
-    border-right: 1px solid var(--tertiary);
-    flex-direction: row;
-    margin-top: 20px;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--tertiary);
+    background: var(--quaternary);
+    border-radius: 16px;
+}
+
+.tabs :global(.MuiTab-root){
+    min-height: 48px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    text-align: left;
+}
+
+.tabs :global(.MuiTabs-indicator){
+    left: 12px;
 }
 
 .image{
     width: 100%;
-    height: 250px;
+    height: clamp(220px, 28vw, 340px);
     object-fit: cover;
-    border-radius: 10px;
+    border-radius: 18px;
+    box-shadow: 0 12px 30px rgba(39, 86, 116, 0.11);
 }
 
 
 .title{
-    font-size: 38px;
-    /* font-family: "Dosis", sans-serif; */
+    font-size: clamp(1.9rem, 3.2vw, 2.8rem);
     font-weight: 600;
-    color: var(--primary);
+    color: var(--black);
+    letter-spacing: -0.04em;
+    line-height: 1.15;
 }
 
 .description, .content p{
-    font-size: 16px;
+    font-size: 0.96rem;
     font-weight: 400;
     color: var(--secondary);
 }
 
 .description li{
-    margin: 10px 0;
+    margin: 9px 0;
+}
+
+.content p{
+    margin: 12px 0;
 }
 
 @media screen and (max-width: 1020px) {
-    .tabs{
-        justify-content: center !important;
-        flex-direction: column;
-        border-right: none;
+    .layout{
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
     }
+
+    .tabs{
+        position: static;
+        flex-direction: row;
+        padding: 8px;
+        overflow: hidden;
+        border: 1px solid var(--tertiary);
+    }
+
+    .tabs :global(.MuiTab-root){
+        width: auto;
+        max-width: 100%;
+        min-width: max-content;
+        padding: 10px 16px;
+        text-align: center;
+    }
+
+    .tabs :global(.MuiTabs-indicator){
+        left: 0;
+    }
+
     .content{
         width: 100%;
-    }
-    .tabs button{
-        width: 100%;
-        max-width: none;
     }
 }
 
 @media screen and (max-width: 786px) {
+    .layout{
+        gap: 14px;
+        padding: 14px;
+        margin-bottom: 28px;
+        border-radius: 18px;
+    }
+
+    .tabs{
+        margin: 0;
+        padding: 6px;
+        border-radius: 14px;
+    }
+
+    .tabs :global(.MuiTab-root){
+        flex: 0 0 100%;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        min-height: 44px;
+        padding: 8px 12px;
+        font-size: 0.86rem;
+    }
+
+    .tabs :global(.MuiTabs-scrollButtons){
+        flex: 0 0 36px;
+        width: 36px;
+    }
+
     .image{
         height:auto;
     }
 
-    .title{
-        font-size: 28px;
-    }
-
     .description, .content p{
-        font-size: 14px;
+        font-size: 0.9rem;
     }
 }
     
-

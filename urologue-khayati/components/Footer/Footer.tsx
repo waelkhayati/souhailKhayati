@@ -2,11 +2,19 @@ import React from 'react'
 import style from './footer.module.css'
 import { I18nContext, LanguageContext } from '../../pages/_app';
 import { Box, Stack, FormControl, MenuItem, Select, SelectChangeEvent } from '@mui/material';
+import Link from 'next/link';
 
 export default function Footer() {
 
   const i18n = React.useContext(I18nContext);
   const { locale, setLocale } = React.useContext(LanguageContext);
+  const navItems = [
+    { href: '/', label: i18n.homepage },
+    { href: '/wahlarzt', label: i18n.practice },
+    { href: '/arzt', label: i18n.doctor },
+    { href: '/leistungen', label: i18n.services },
+    { href: '/kontakt', label: i18n.contact },
+  ];
 
   return (
     <>
@@ -15,7 +23,13 @@ export default function Footer() {
         <span>{i18n.dr_souhail_khayati}</span>
         <span>{i18n.specialist_in_urology_and_andrology}</span>
         <span>{i18n.specialist_in_radiation_oncology_and_radiation_therapy}</span>
-
+      </Stack>
+      <Stack component="nav" className={style.siteLinks}>
+        {navItems.map(({ href, label }) => (
+          <Link key={href} href={href} locale={locale} className={style.siteLink}>
+            {label}
+          </Link>
+        ))}
       </Stack>
       <Stack className={style.text2}>
         <span>Marktplatz 4, 1. Stock, 8071 Hausmannstätten</span>
@@ -25,11 +39,15 @@ export default function Footer() {
 
     </Box>
     <Box className={style.bottom}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" className={style.bottomInner}>
-        <span className={style.copyright}>Copyright © 2024 Dr. Souhail KHAYATI. Alle Rechte vorbehalten. | Website entworfen und entwickelt von <a className={style.link} target="_blank" href="https://www.linkedin.com/in/waelkhayati/">Wael Khayati</a></span>
+      <Box className={style.bottomInner}>
+        <p className={style.copyright}>
+          Copyright © 2024 Dr. Souhail KHAYATI. Alle Rechte vorbehalten.
+          <span className={style.credit}>Website entworfen und entwickelt von</span>
+          <a className={style.link} target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/waelkhayati/">Wael Khayati</a>
+        </p>
         <Stack direction="row" alignItems="center" spacing={1} className={style.langWrap}>
           <span className={style.langLabel}>{i18n.language}:</span>
-          <FormControl variant="standard" size="small">
+          <FormControl variant="standard" size="small" className={style.langControl}>
             <Select
               value={locale}
               onChange={(event: SelectChangeEvent) => setLocale(event.target.value as typeof locale)}
@@ -45,7 +63,7 @@ export default function Footer() {
             </Select>
           </FormControl>
         </Stack>
-      </Stack>
+      </Box>
     </Box>
     </>
   )

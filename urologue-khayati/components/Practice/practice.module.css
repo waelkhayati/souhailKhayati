@@ -1,85 +1,75 @@
 .swiper {
     width: 100%;
-    height: 100%;
-    margin-left: auto;
-    margin-right: auto;
-  }
-  
-  .sswiperSlide {
+    height: auto;
+    margin: 0 auto;
+    overflow: hidden;
+    border-radius: 24px;
+    box-shadow: var(--shadow-soft);
+}
+
+.swiperSlide {
     text-align: center;
-    font-size: 18px;
-    background: #fff;
-    
-    /* Center slide text vertically */
+    background: var(--surface);
     display: flex;
     justify-content: center;
     align-items: center;
-  }
-  
-  .swiperSlide img {
+}
+
+.swiperSlide img {
     display: block;
     width: 100%;
-    height: 100%;
-    max-height: 450px;
+    height: clamp(280px, 42vw, 520px);
+    max-height: 520px;
     object-fit: cover;
     object-position: center;
-    border-radius: 10px;
-  }
-  
-  .text{
-    padding: 40px ;
-    background-color: white;
-    border-radius: 10px;
-    margin-top: 50px;
-  }
+}
 
-  .text h1{
-    font-size: 38px;
-    color: var(--primary);
+.text{
+    padding: clamp(26px, 5vw, 58px);
+    background-color: var(--surface);
+    border: 1px solid rgba(217, 228, 226, 0.8);
+    border-radius: 22px;
+    margin: 34px auto 0;
+    box-shadow: 0 12px 34px rgba(39, 86, 116, 0.06);
+}
+
+.text h1{
+    font-size: clamp(1.8rem, 3vw, 2.7rem);
+    color: var(--black);
+    letter-spacing: -0.04em;
+    line-height: 1.18;
     font-weight: 600;
-    margin: 10px 0;
-  }
+    margin: 0 0 20px;
+}
 
-  .text p, .text li{
+.text p, .text li{
     font-family: "Inter", sans-serif;
     font-weight: 400;
     color: var(--secondary);
-    font-size: 100%;
+    font-size: 0.98rem;
     margin: 10px 0;
-  }
+}
 
-  @media screen and (max-width: 1200px) {
-    .text{
-        padding: 50px 200px  50px 0;
-    }
-    .text h1{
-        font-size: 30px;
-    }
-    .text p, .text li{
-        font-size: 92%;
-    }
-  }
+.text ul{
+    padding-left: 1.3rem;
+}
 
-  @media screen and (max-width: 1070px) {
+.text li::marker{
+    color: var(--primary);
+}
+
+@media screen and (max-width: 786px) {
+    .swiper{
+        border-radius: 18px;
+    }
+
     .text{
-        padding: 50px 200px  50px 0;
+        padding: 26px 22px;
+        margin-top: 20px;
+        border-radius: 18px;
     }
-    .text h1{
-        font-size: 30px;
-    }
+
     .text p, .text li{
-        font-size: 92%;
+        font-size: 0.92rem;
     }
 }
-    
-@media screen and (max-width: 786px) {
-    .text{
-        padding: 30px 0;
-    }
-    .text h1{
-        font-size: 24px;
-    }
-    .text p, .text li{
-        font-size: 85%;
-    } 
-} 

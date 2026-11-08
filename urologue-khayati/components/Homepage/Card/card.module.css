@@ -1,64 +1,59 @@
 .container{
-    width: 420px;
+    width: 100%;
     height: auto;
-    padding: 10px;
-    border-radius: 10px;
-    background-color: white;
+    padding: 14px 14px 18px;
+    border: 1px solid rgba(217, 228, 226, 0.85);
+    border-radius: 20px;
+    background-color: var(--surface);
+    box-shadow: 0 12px 34px rgba(39, 86, 116, 0.07);
+    transition: transform 220ms ease, box-shadow 220ms ease;
+}
 
+.container:hover{
+    transform: translateY(-4px);
+    box-shadow: 0 20px 42px rgba(39, 86, 116, 0.13);
 }
 
 .container img{
     width: 100%;
-    height: auto;
-    border-radius: 10px;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 14px;
 }
 
 
 .container h2{
-    font-size: 22px;
+    font-size: 1.25rem;
     color: var(--black);
     font-weight: 600 ;
-    margin: 10px ;
+    margin: 18px 10px 8px;
+    letter-spacing: -0.02em;
 
 }
 
 .container p{
-    font-size: 100%;
+    font-size: 0.94rem;
     color: var(--secondary);
     font-weight: 400;
     margin: 0 10px;
+    flex: 1;
 }
 
 .container span{
-    font-size: 100%;
-    font-weight: 400;
-    margin: 10px;
+    width: fit-content;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin: 20px 10px 4px;
     cursor: pointer;
-    color: var(--primary);
+    color: var(--primary-dark);
 }
 .container span:hover{
     text-decoration: underline;
+    text-underline-offset: 4px;
 }
 
-@media screen and (max-width: 1200px) {
-
-    .container h2{
-        font-size: 20px;
+@media screen and (max-width: 768px) {
+    .container img{
+        height: 200px;
     }
-    .container p, .container a{
-        font-size: 85%;
-    }
-}
-
-@media screen and (max-width: 500px) {
-    .container{
-        width: 75vh;
-    }
-    .container h2{
-        font-size: 18px;
-    }
-    .container p, .container a{
-        font-size: 70%;
-    }
-
 }
