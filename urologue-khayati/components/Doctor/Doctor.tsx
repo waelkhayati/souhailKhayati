@@ -17,13 +17,13 @@ export default function Doctor() {
             loading="lazy"
             className={style.profile_pic}
             src="/assets/portrait.jpg"
-            alt="Dr. Souhail Khayati"
+            alt={i18n.dr_souhail_khayati}
             width={300}
             height={300}
           />
         </Stack>
         <Stack className={style.text}>
-          <h1>Dr. Souhail KHAYATI</h1>
+          <h1>{i18n.dr_souhail_khayati}</h1>
           <p style={{ fontWeight: 600 }}>
             {i18n.welcome_to_my_private_ordination}
           </p>

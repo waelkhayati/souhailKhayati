@@ -26,19 +26,19 @@ export default function Practice() {
       centeredSlides={true}
     >
       <SwiperSlide className={styles.swiperSlide}>
-        <Image width={2000} height={450} loading='lazy' src="/assets/office1.jpg" alt='Bürobild'/>
+        <Image width={2000} height={450} priority src="/assets/office1.jpg" alt='Einblick in die Ordination von Dr. Souhail Khayati in Hausmannstätten'/>
       </SwiperSlide>
       <SwiperSlide className={styles.swiperSlide}>
-        <Image width={2000} height={450} loading='lazy' src="/assets/office2.jpg" alt='Bürobild'/>
+        <Image width={2000} height={450} loading='lazy' src="/assets/office2.jpg" alt='Einblick in die Ordination von Dr. Souhail Khayati in Hausmannstätten'/>
       </SwiperSlide>
       <SwiperSlide className={styles.swiperSlide}>
-        <Image width={2000} height={450} loading='lazy' src="/assets/office3.jpg" alt='Bürobild'/>
+        <Image width={2000} height={450} loading='lazy' src="/assets/office3.jpg" alt='Einblick in die Ordination von Dr. Souhail Khayati in Hausmannstätten'/>
       </SwiperSlide>
       <SwiperSlide className={styles.swiperSlide}>
-        <Image width={2000} height={450} loading='lazy' src="/assets/office4.jpg" alt='Bürobild'/>
+        <Image width={2000} height={450} loading='lazy' src="/assets/office4.jpg" alt='Einblick in die Ordination von Dr. Souhail Khayati in Hausmannstätten'/>
       </SwiperSlide>
       <SwiperSlide className={styles.swiperSlide}>
-        <Image width={2000} height={450} loading='lazy' src="/assets/office5.jpg" alt='Bürobild'/>
+        <Image width={2000} height={450} loading='lazy' src="/assets/office5.jpg" alt='Einblick in die Ordination von Dr. Souhail Khayati in Hausmannstätten'/>
       </SwiperSlide>
     </Swiper>
     <Stack className={styles.text}>
