@@ -1,20 +1,9 @@
-import Document, { Html, Head, Main, NextScript, DocumentContext } from "next/document";
+import Document, { Html, Head, Main, NextScript } from "next/document";
 
-type DocumentProps = {
-  locale?: string;
-};
-
-export default class MyDocument extends Document<DocumentProps> {
-  static async getInitialProps(context: DocumentContext) {
-    const initialProps = await Document.getInitialProps(context);
-    return { ...initialProps, locale: context.locale };
-  }
-
+export default class MyDocument extends Document {
   render() {
-    const isArabic = this.props.locale === "ar_001";
-
     return (
-      <Html {...(isArabic ? { dir: "rtl", lang: "ar" } : {})}>
+      <Html dir="ltr" lang="de">
         <Head />
         <body>
           <Main />

@@ -1,8 +1,7 @@
 import { FormControl, MenuItem, Select, SelectChangeEvent, Stack, useMediaQuery } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import style from './navbar.module.css';
-import { I18nContext } from '../../pages/_app';
-import { useRouter } from 'next/router';
+import { I18nContext, LanguageContext } from '../../pages/_app';
 
 type NavbarProps = {
   activePage: string;
@@ -11,9 +10,8 @@ type NavbarProps = {
 
 export default function Navbar({ activePage, onPageChange }: NavbarProps) {
   const i18n = React.useContext(I18nContext);
+  const { locale, setLocale } = React.useContext(LanguageContext);
   const mobile = useMediaQuery('(max-width:768px)');
-  const router = useRouter();
-  const currentLocale = router.locale || router.defaultLocale || 'de-AT';
 
   const [scrolled, setScrolled] = useState(false);
 
@@ -31,18 +29,13 @@ export default function Navbar({ activePage, onPageChange }: NavbarProps) {
     onPageChange(selectedPage);
   };
 
-  const handleLocaleChange = (event: SelectChangeEvent) => {
-    const locale = event.target.value as string;
-    router.push(router.pathname, router.asPath, { locale });
-  };
-
   const languagePicker = (
     <Stack direction="row" alignItems="center" spacing={1} className={style.langWrap}>
       <span className={style.langLabel}>{i18n.language}:</span>
       <FormControl variant="standard" size="small">
         <Select
-          value={currentLocale}
-          onChange={handleLocaleChange}
+          value={locale}
+          onChange={(event: SelectChangeEvent) => setLocale(event.target.value as typeof locale)}
           disableUnderline
           className={style.langSelect}
           inputProps={{ 'aria-label': i18n.language }}

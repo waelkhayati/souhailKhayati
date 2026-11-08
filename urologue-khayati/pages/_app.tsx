@@ -9,16 +9,28 @@ import dynamic from "next/dynamic";
 const NotificationPopup = dynamic(() => import("../components/NotificationPopup"), { ssr: false });
 
 export const I18nContext = createContext({} as any);
+export type SupportedLocale = 'de-AT' | 'en-US' | 'fr-FR' | 'it-IT' | 'ar_001';
+export const LanguageContext = createContext<{
+  locale: SupportedLocale;
+  setLocale: (locale: SupportedLocale) => void;
+}>({
+  locale: 'de-AT',
+  setLocale: () => undefined,
+});
+
+const supportedLocales: SupportedLocale[] = ['de-AT', 'en-US', 'fr-FR', 'it-IT', 'ar_001'];
+
 export default function MyApp({ Component, pageProps }: AppProps) {
   
   require('dotenv').config()
   const [showChild, setShowChild] = useState(false);
   const [isPreviewBannerVisible, setIsPreviewBannerVisible] = useState(true);
+  const [selectedLocale, setSelectedLocale] = useState<SupportedLocale>('de-AT');
   const gitBranch = process.env.NEXT_PUBLIC_GIT_BRANCH?.replace(/^refs\/heads\//, '');
   const showPreviewBanner = gitBranch !== 'main';
 
   const router = useRouter();
-  const locale = router.locale;
+  const locale = selectedLocale;
   let i18n;
 
   if (locale?.startsWith("en")) {
@@ -40,16 +52,33 @@ export default function MyApp({ Component, pageProps }: AppProps) {
   }
 
   useEffect(() => {
+    try {
+      const savedLocale = window.localStorage.getItem('selectedLanguage');
+      if (savedLocale && supportedLocales.includes(savedLocale as SupportedLocale)) {
+        setSelectedLocale(savedLocale as SupportedLocale);
+      }
+    } catch (error) {
+      console.error('Could not load the saved language preference:', error);
+    }
     setShowChild(true);
   }, []);
+
+  const changeLocale = (newLocale: SupportedLocale) => {
+    setSelectedLocale(newLocale);
+    try {
+      window.localStorage.setItem('selectedLanguage', newLocale);
+    } catch (error) {
+      console.error('Could not save the selected language preference:', error);
+    }
+  };
 
   useEffect(() => {
     if (locale?.startsWith("ar")) {
       document.documentElement.setAttribute("dir", "rtl");
       document.documentElement.setAttribute("lang", "ar");
     } else {
-      document.documentElement.removeAttribute("dir");
-      document.documentElement.removeAttribute("lang");
+      document.documentElement.setAttribute("dir", "ltr");
+      document.documentElement.setAttribute("lang", locale.split(/[-_]/)[0]);
     }
   }, [locale]);
 
@@ -62,6 +91,7 @@ export default function MyApp({ Component, pageProps }: AppProps) {
     return <></>;
   } else {
     return (
+      <LanguageContext.Provider value={{ locale: selectedLocale, setLocale: changeLocale }}>
       <I18nContext.Provider value={i18n}>
         {showPreviewBanner && isPreviewBannerVisible ? (
           <div
@@ -142,6 +172,7 @@ export default function MyApp({ Component, pageProps }: AppProps) {
         <NotificationPopup />
         <Component {...pageProps} />
       </I18nContext.Provider>
+      </LanguageContext.Provider>
     );
   }
 }

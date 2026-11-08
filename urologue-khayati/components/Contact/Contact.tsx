@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react'
 import style from './contact.module.css'
 import { Stack, Box, Button, TextField, Alert, useMediaQuery, FormHelperText } from '@mui/material'
-import { I18nContext } from '../../pages/_app'
+import { I18nContext, LanguageContext } from '../../pages/_app'
 import { useForm } from 'react-hook-form';
-import { z, ZodError } from 'zod';
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
 import emailjs from '@emailjs/browser';
 import Snackbar from '@mui/material/Snackbar';
-import { useRouter } from 'next/router';
 import { useOpeningHours } from '../../lib/use-opening-hours';
 import {
   EReCaptchaV2Size,
@@ -24,14 +24,15 @@ const schema = z.object({
   message: z.string().min(1, "please_write_your_message"),
 });
 
+type ContactFormValues = z.infer<typeof schema>;
 
 export default function Contact() {
 
   const i18n = React.useContext(I18nContext);
+  const { locale } = React.useContext(LanguageContext);
   const mobile = useMediaQuery('(max-width: 768px)');
-  const router = useRouter();
   const openingHours = useOpeningHours(
-    router.locale || 'de-AT',
+    locale,
     i18n.our_work_hours_2,
     i18n.closed,
     i18n.by_telephone_appointment
@@ -52,20 +53,21 @@ export default function Contact() {
   }, []);
 
  
-  const { register, handleSubmit, formState: { errors }, reset, setError } = useForm({
+  const { register, handleSubmit, formState: { errors }, reset } = useForm<ContactFormValues>({
+    resolver: zodResolver(schema),
     mode: "onChange",
     defaultValues: {
       name: "",
       email: "",
       phone: "",
       message: "",
-      captcha: ""
     },
   });
 
   const formRef = useRef<HTMLFormElement>(null);
 
-  const [snackOpen, setSnackOpen] = useState(false)
+  const [submissionStatus, setSubmissionStatus] = useState<'success' | 'error' | null>(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [captchaIsDone, setCaptchaIsDone] = useState(false)
   const [captchaError, setCaptchaError] = useState(false)
   const [captchaKey, setCaptchaKey] = useState(0)
@@ -75,55 +77,34 @@ export default function Contact() {
     setCaptchaError(false)
   }
 
-  const onSubmit = async (data: any) => {
-    // Manually validate the data using the Zod schema
-    try {
-      schema.parse(data);
-  
-      // If validation succeeds, proceed with sending the email
-      if (formRef.current && captchaIsDone) {
+  const onSubmit = async () => {
+    if (!captchaIsDone) {
+      setCaptchaError(true);
+      return;
+    }
 
-        await emailjs.sendForm('service_3im0rvj', 'template_ysueh9o', formRef.current, 'uehMzW-i4ZMBt8lLc')
-          .then((result) => {
-            console.log(result.text);
-            reset(); // Reset the form after successful submission
-            setCaptchaKey((key) => key + 1);
-            setCaptchaIsDone(false)
-            setSnackOpen(true)
-          })
-          .catch((error) => {
-            console.log(error.text);
-          });
-      }
-    } catch (validationError) {
-      if (validationError instanceof ZodError) {
-        console.log(validationError.message);
-        // Handle validation error, you could update your error state here
-        setError("name", {
-          type: "manual",
-          message: "please_enter_your_name"
-        });
-        setError("email", {
-          type: "manual",
-          message: "please_enter_your_email"
-        });
-        
-        setError("phone", {
-          type: "manual",
-          message: "please_enter_your_phone_number"
-        });
-        setError("message", {
-            type: "manual",
-            message: "please_write_your_message"
-        });
-        setError("captcha", {
-          type: "manual",
-          message: "Lösen Sie das Captcha, um zu bestätigen, dass Sie kein Roboter sind"
-      });
-      }
-      if (!captchaIsDone){
-        setCaptchaError(true)
-      }
+    if (!formRef.current) {
+      console.error('Contact form could not be submitted because its form element is unavailable.');
+      setSubmissionStatus('error');
+      return;
+    }
+
+    setIsSubmitting(true);
+    setSubmissionStatus(null);
+    try {
+      await emailjs.sendForm('service_3im0rvj', 'template_ysueh9o', formRef.current, 'uehMzW-i4ZMBt8lLc');
+      reset();
+      setCaptchaKey((key) => key + 1);
+      setCaptchaIsDone(false);
+      setCaptchaError(false);
+      setSubmissionStatus('success');
+    } catch (error) {
+      console.error('Contact form submission failed:', error);
+      setCaptchaKey((key) => key + 1);
+      setCaptchaIsDone(false);
+      setSubmissionStatus('error');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -132,7 +113,7 @@ export default function Contact() {
       return;
     }
 
-    setSnackOpen(false);
+    setSubmissionStatus(null);
   };
 
   // ReactDOM.render(
@@ -217,7 +198,7 @@ export default function Contact() {
               <Box width={"304px"} style={mobile?{marginLeft:"auto"}:{}}>
                 <ReCaptchaProvider
                   siteKeyV2="6Lcprc0nAAAAAPs9QBtfOBvX_oD1-nqGShDiMI2q"
-                  langCode="de"
+                  langCode={locale.split(/[-_]/)[0]}
                   hideV3Badge={true}
                 >
                   <ReCaptchaV2
@@ -228,10 +209,11 @@ export default function Contact() {
                     tabindex={0}
                   />
                 </ReCaptchaProvider>
-                {captchaError&&<FormHelperText sx={{color:"#d32f2f"}}>Lösen Sie das Captcha, um zu bestätigen, dass Sie kein Roboter sind</FormHelperText>}
+                {captchaError&&<FormHelperText sx={{color:"#d32f2f"}}>{i18n.contactCaptchaRequired}</FormHelperText>}
               </Box>
               <Button 
                 type="submit"    
+                disabled={isSubmitting}
                 sx={mobile?{
                   width: "100px", height:"40px", ml:"auto", mt:"25px", background:"var(--primary)", color:"white", 
                   "&:hover": {
@@ -240,7 +222,7 @@ export default function Contact() {
                     background: "transparent", color: "var(--primary)", },
                   }}
               >
-                {i18n.send}   
+                {isSubmitting ? i18n.contactSending : i18n.send}
               </Button>
             </Stack>
           </form>
@@ -323,9 +305,9 @@ export default function Contact() {
           <p><b>Email: </b>ordination@urologe-khayati.at</p>
       </Stack>
 
-      <Snackbar open={snackOpen} autoHideDuration={6000} onClose={handleClose}>
-        <Alert variant='filled' onClose={handleClose} severity="success" sx={{ width: '100%' }}>
-        Nachricht erfolgreich gesendet!
+      <Snackbar open={submissionStatus !== null} autoHideDuration={6000} onClose={handleClose}>
+        <Alert variant='filled' onClose={handleClose} severity={submissionStatus === 'success' ? 'success' : 'error'} sx={{ width: '100%' }}>
+        {submissionStatus === 'success' ? i18n.contactSentSuccessfully : i18n.contactSendFailed}
         </Alert>
       </Snackbar>
     </>
