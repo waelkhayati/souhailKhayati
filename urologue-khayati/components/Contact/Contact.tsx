@@ -68,6 +68,7 @@ export default function Contact() {
   const [snackOpen, setSnackOpen] = useState(false)
   const [captchaIsDone, setCaptchaIsDone] = useState(false)
   const [captchaError, setCaptchaError] = useState(false)
+  const [captchaKey, setCaptchaKey] = useState(0)
 
   const captchaCallback = () => {
     setCaptchaIsDone(true) 
@@ -86,7 +87,7 @@ export default function Contact() {
           .then((result) => {
             console.log(result.text);
             reset(); // Reset the form after successful submission
-            grecaptcha.reset();
+            setCaptchaKey((key) => key + 1);
             setCaptchaIsDone(false)
             setSnackOpen(true)
           })
@@ -220,6 +221,7 @@ export default function Contact() {
                   hideV3Badge={true}
                 >
                   <ReCaptchaV2
+                    key={captchaKey}
                     callback={captchaCallback}
                     theme={EReCaptchaV2Theme.Light}
                     size={EReCaptchaV2Size.Normal}

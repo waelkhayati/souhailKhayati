@@ -1,10 +1,10 @@
 import React from 'react'
 import styles from './practice.module.css';
 import { Swiper, SwiperSlide } from "swiper/react";
+// @ts-ignore Swiper's stylesheet import may not have TypeScript declarations.
 import "swiper/css";
-import {  EffectFade, Autoplay } from "swiper";
+import { Autoplay } from "swiper";
 import { Stack } from '@mui/material';
-import 'swiper/css/effect-fade';
 import Image from 'next/image'
 import { I18nContext } from '../../pages/_app';
 
@@ -17,14 +17,13 @@ export default function Practice() {
       spaceBetween={30}
       loop={true}
       className={styles.swiper}
-      modules={[EffectFade, Autoplay]}
+      modules={[Autoplay]}
       autoplay={{
         delay: 4000,
         disableOnInteraction: false,
       }}
       speed={1000}
       centeredSlides={true}
-      effect={'fade'}
     >
       <SwiperSlide className={styles.swiperSlide}>
         <Image width={2000} height={450} loading='lazy' src="/assets/office1.jpg" alt='Bürobild'/>
@@ -63,8 +62,9 @@ export default function Practice() {
         <p>{i18n.a_referral_from_the_family_doctor}</p>
         <br />
         <p>{i18n.can_i_get_recipes_from_you}</p>
+        <p>{i18n.medications_are_stored_as_e_prescriptions}</p>
+        <br />
         <p>{i18n.as_a_private_physician_i_have_the_authority_to_prescribe_medication}</p>
-
         <p><b>{i18n.should_you_have_any_further_questions}</b></p>
     </Stack>
   </>

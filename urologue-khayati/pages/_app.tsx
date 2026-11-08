@@ -1,7 +1,7 @@
 import { AppProps } from "next/app";
 import { useRouter } from "next/router";
 import { createContext, useEffect, useState } from "react";
-import "../styles/globals.css";
+require("../styles/globals.css");
 import CookieConsent from "react-cookie-consent";
 import Script from "next/script";
 import dynamic from "next/dynamic";
@@ -18,14 +18,19 @@ export default function MyApp({ Component, pageProps }: AppProps) {
   const locale = router.locale;
   let i18n;
 
-  if (locale === "en-US") {
+  if (locale?.startsWith("en")) {
+    // Use the English translation for all English-speaking locale variants.
     i18n = require("../i18n/en-US.json");
-  } else if (locale === "fr-FR") {
+  } else if (locale?.startsWith("it")) {
+    // Use the Italian translation for all Italian-speaking locale variants.
+    i18n = require("../i18n/it-IT.json");
+  } else if (locale?.startsWith("fr")) {
+    // Use the French translation for all French-speaking locale variants.
     i18n = require("../i18n/fr-FR.json");
-  } else if (locale === "ar_001") {
+  } else if (locale?.startsWith("ar")) {
     i18n = require("../i18n/ar_001.json");
-  } else if (locale === "de-AT") {
-    // This German translation uses Austrian terminology (Ordination, Wahlarzt, Krankenkassa).
+  } else if (locale?.startsWith("de")) {
+    // Use the German translation for all German-speaking locale variants.
     i18n = require("../i18n/de-DE.json");
   } else {
     i18n = require("../i18n/de-DE.json");
@@ -34,6 +39,16 @@ export default function MyApp({ Component, pageProps }: AppProps) {
   useEffect(() => {
     setShowChild(true);
   }, []);
+
+  useEffect(() => {
+    if (locale?.startsWith("ar")) {
+      document.documentElement.setAttribute("dir", "rtl");
+      document.documentElement.setAttribute("lang", "ar");
+    } else {
+      document.documentElement.removeAttribute("dir");
+      document.documentElement.removeAttribute("lang");
+    }
+  }, [locale]);
 
 
   if (!showChild) {
@@ -62,7 +77,7 @@ export default function MyApp({ Component, pageProps }: AppProps) {
         </Script>
         <CookieConsent
           location="bottom"
-          buttonText="Akzeptieren"
+          buttonText={i18n.cookieConsentAccept}
           cookieName="cookieBanner"
           style={{
             background: "#1E1E1E",
@@ -80,12 +95,7 @@ export default function MyApp({ Component, pageProps }: AppProps) {
           }}
           expires={150}
         >
-          Wir verwenden Cookies, um Ihr Erlebnis auf unserer Website zu
-          verbessern und Ihnen relevante Inhalte anzubieten. Indem Sie auf
-          &quot;Akzeptieren&quot; klicken, stimmen Sie der Verwendung aller
-          Cookies zu. Wir möchten darauf hinweisen, dass Ihre Daten bei uns
-          sicher sind und wir sorgfältig mit ihnen umgehen. Weitere
-          Informationen finden Sie in unserer Datenschutzrichtlinie.
+          {i18n.cookieConsentMessage}
         </CookieConsent>
         <NotificationPopup />
         <Component {...pageProps} />

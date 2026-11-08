@@ -14,7 +14,7 @@ export default function Footer() {
     <>
     <Box className={style.container} >
       <Stack className={style.text1}>
-        <span>Dr. Souhail KHAYATI</span>
+        <span>{i18n.dr_souhail_khayati}</span>
         <span>{i18n.specialist_in_urology_and_andrology}</span>
         <span>{i18n.specialist_in_radiation_oncology_and_radiation_therapy}</span>
 
@@ -43,6 +43,7 @@ export default function Footer() {
               <MenuItem value="de-AT">Deutsch (Österreich)</MenuItem>
               <MenuItem value="en-US">English</MenuItem>
               <MenuItem value="fr-FR">Français</MenuItem>
+              <MenuItem value="it-IT">Italiano</MenuItem>
               <MenuItem value="ar_001">العربية</MenuItem>
             </Select>
           </FormControl>
