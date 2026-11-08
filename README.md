@@ -1,3 +1,99 @@
-# email: ordination@urologe-khayati.at
-# password: Urologie@1
-qmstmjwqlbfpdrbc
+<div align="center">
+  <img src="./urologue-khayati/public/assets/Logo.svg" alt="Urologe Khayati logo" width="104" />
+  <h1>Urologe Khayati</h1>
+  <p>
+    A multilingual website for the urology practice of Dr. Souhail Khayati in Hausmannstätten, Austria.
+  </p>
+  <p>
+    <a href="https://urologe-khayati.at">Visit the website</a>
+  </p>
+</div>
+
+---
+
+## About
+
+This project is the public website for Dr. Souhail Khayati’s medical practice. It helps visitors learn about the practice, browse its services, find contact information, and choose their preferred language.
+
+## Highlights
+
+- **Five languages:** German, English, French, Italian, and Arabic, including right-to-left layout for Arabic.
+- **Practice information:** doctor profile, clinic information, services, contact details, and appointment enquiries.
+- **Avicenna:** a small, local FAQ assistant for common questions about the practice. It does not send or store visitor messages and does not provide medical advice.
+- **Contact form:** server-side validation, Google reCAPTCHA, and email delivery through Resend.
+- **Search foundations:** server-rendered pages, localized metadata, canonical and `hreflang` links, structured data, `robots.txt`, and an XML sitemap.
+- **Responsive interface:** designed for desktop and mobile screens.
+
+## Technology
+
+| Area | Tools |
+| --- | --- |
+| Framework | Next.js 14, Pages Router |
+| UI | React 18, TypeScript, Material UI |
+| Forms and validation | React Hook Form, Zod |
+| Data | Neon Postgres |
+| Email | Resend |
+| Hosting | Vercel |
+
+## Project structure
+
+```text
+urologue-khayati/
+├── components/     Reusable UI, page sections, and Avicenna FAQ assistant
+├── database/       Database schema
+├── i18n/           Translation files
+├── lib/            Shared helpers and database utilities
+├── pages/          Pages Router routes and API endpoints
+├── public/         Static assets, robots.txt, and verification files
+├── scripts/        Local setup utilities
+└── styles/         Global and page styles
+```
+
+## Run locally
+
+**Requirements:** Node.js 24 and npm.
+
+```bash
+cd urologue-khayati
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) to view the site.
+
+Useful commands:
+
+```bash
+npm run lint    # Check code style
+npm run build   # Create a production build
+npm run start   # Run the production build locally
+```
+
+## Environment configuration
+
+Features that connect to external services need their own credentials configured in a local environment file or the deployment platform’s environment-variable settings. Never commit real secrets.
+
+The contact form uses:
+
+```text
+RESEND_API_KEY=
+RESEND_FROM_EMAIL=
+CONTACT_TO_EMAIL=
+RECAPTCHA_SECRET_KEY=
+```
+
+Database-backed functionality uses:
+
+```text
+DATABASE_URL=
+```
+
+The Resend sender address must belong to a domain verified with Resend. For database initialization and deployment notes, see [`urologue-khayati/DATABASE_SETUP.md`](./urologue-khayati/DATABASE_SETUP.md).
+
+## Privacy and medical information
+
+Avicenna only responds to a small set of predefined practice FAQs. Visitors should not enter personal or medical details into it. It is not a diagnostic tool and does not replace advice from a qualified healthcare professional.
+
+## License
+
+This repository does not currently specify a license. Contact the repository owner before reusing its code or assets.

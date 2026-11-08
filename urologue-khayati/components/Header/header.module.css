@@ -31,9 +31,14 @@
 .image{
     height: 86px;
     width: auto;
+    border-radius: 16px;
+    align-self: center;
+    flex-shrink: 0;
+    object-fit: contain;
 }
 
 .logo{
+    align-items: center;
     cursor: pointer;
     transition: transform 180ms ease;
 }
@@ -135,6 +140,7 @@
 
     .image{
         height: 72px;
+        align-self: center;
     }
 
     .tagline{
