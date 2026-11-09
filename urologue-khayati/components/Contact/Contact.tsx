@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import style from './contact.module.css'
 import { Stack, Box, Button, TextField, Alert, useMediaQuery, FormHelperText } from '@mui/material'
-import { I18nContext, LanguageContext } from '../../pages/_app'
+import { I18nContext, LanguageContext, PrivacyConsentContext } from '../../pages/_app'
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -29,6 +29,7 @@ export default function Contact() {
 
   const i18n = React.useContext(I18nContext);
   const { locale } = React.useContext(LanguageContext);
+  const { preferences, externalServicesAllowed, savePreferences } = React.useContext(PrivacyConsentContext);
   const mobile = useMediaQuery('(max-width: 768px)');
   const openingHours = useOpeningHours(
     locale,
@@ -124,6 +125,13 @@ export default function Contact() {
     setSubmissionStatus(null);
   };
 
+  const enableGoogleServices = () => {
+    savePreferences({
+      analytics: preferences?.analytics ?? false,
+      externalServices: true,
+    });
+  };
+
   return (
     <>
     
@@ -131,16 +139,30 @@ export default function Contact() {
       
         <Stack className={style.mapContainer}>
 
-          <iframe
-            src={`https://maps.google.com/maps?q=${encodeURIComponent(businessContact.address)}&output=embed`}
-            width="100%" 
-            height="100%" 
-            loading='lazy'
-            frame-border={0}
-            margin-height={0} 
-            margin-width={0} 
-            className={style.map}
-          />
+          {externalServicesAllowed ? (
+            <iframe
+              title="Google Maps"
+              src={`https://maps.google.com/maps?q=${encodeURIComponent(businessContact.address)}&output=embed`}
+              width="100%"
+              height="100%"
+              loading="lazy"
+              className={style.map}
+            />
+          ) : (
+            <div className={style.mapConsent}>
+              <p>{i18n.externalServicesNotice}</p>
+              <Button variant="contained" onClick={enableGoogleServices}>
+                {i18n.enableExternalServices}
+              </Button>
+              <a
+                href={`https://maps.google.com/?q=${encodeURIComponent(businessContact.address)}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {i18n.openInMaps}
+              </a>
+            </div>
+          )}
         </Stack>
         <Stack className={style.details}>
            <h2>{i18n.email}</h2>
@@ -193,21 +215,32 @@ export default function Contact() {
               helperText={errors.message?.message && i18n[errors.message.message]}
             />
 
+            <Alert severity="info">{i18n.healthDataWarning}</Alert>
+
             <Stack className={style.hello} justifyContent={'space-between'} direction={mobile?"column":"row"}>
               <Box width={"304px"} style={mobile?{marginLeft:"auto"}:{}}>
-                <ReCaptchaProvider
-                  siteKeyV2="6Lcprc0nAAAAAPs9QBtfOBvX_oD1-nqGShDiMI2q"
-                  langCode={locale.split(/[-_]/)[0]}
-                  hideV3Badge={true}
-                >
-                  <ReCaptchaV2
-                    key={captchaKey}
-                    callback={captchaCallback}
-                    theme={EReCaptchaV2Theme.Light}
-                    size={EReCaptchaV2Size.Normal}
-                    tabindex={0}
-                  />
-                </ReCaptchaProvider>
+                {externalServicesAllowed ? (
+                  <ReCaptchaProvider
+                    siteKeyV2="6Lcprc0nAAAAAPs9QBtfOBvX_oD1-nqGShDiMI2q"
+                    langCode={locale.split(/[-_]/)[0]}
+                    hideV3Badge={true}
+                  >
+                    <ReCaptchaV2
+                      key={captchaKey}
+                      callback={captchaCallback}
+                      theme={EReCaptchaV2Theme.Light}
+                      size={EReCaptchaV2Size.Normal}
+                      tabindex={0}
+                    />
+                  </ReCaptchaProvider>
+                ) : (
+                  <div>
+                    <p>{i18n.externalServicesNotice}</p>
+                    <Button type="button" variant="outlined" onClick={enableGoogleServices}>
+                      {i18n.enableExternalServices}
+                    </Button>
+                  </div>
+                )}
                 {captchaError&&<FormHelperText sx={{color:"#d32f2f"}}>{i18n.contactCaptchaRequired}</FormHelperText>}
               </Box>
               <Button 
@@ -228,7 +261,7 @@ export default function Contact() {
         </Stack>
 
       <Stack className={style.imprint}>
-          <h2>{i18n.imprint_and_legal_information}</h2>
+          <h2 id="impressum">{i18n.imprint_and_legal_information}</h2>
           <p><b>Informationen und Offenlegung gemäß § 25 MedienG, §5 (1) ECG § 63 GewO und § 14 UGB</b></p><br />
           <p><b>Betreiber der Webseite: </b>Dr. Souhail Khayati</p><br />
           <p><b>Anschrift: </b>Marktplatz 4, 8071, Hausmannstätten, Österreich</p><br />
@@ -237,39 +270,24 @@ export default function Contact() {
           <p>Email: <a href="mailto:ordination@urologe-khayati.at">ordination@urologe-khayati.at</a>  </p><br />
           <p><b>Anwendbare Rechtsvorschrift: </b> <a href="https://www.ris.bka.gv.at/">www.ris.bka.gv.at</a></p><br />
           <p><b>Berufsbezeichnung: </b>Wahlarztordination</p><br />
-          <p><b>Online Streitbeilegung: </b>Verbraucher mit einer Niederlassung in Österreich oder einem sonstigen Vertragsstaat der ODR-VO, haben die Möglichkeit bei Problemen hinsichtlich des entgeltlichen Kaufs von Waren oder Dienstleistungen die Online-Streitbelegung der Europäischen Kommission über folgende Plattform in Anspruch zu nehmen <a href="https://ec.europa.eu/consumers/odr">https://ec.europa.eu/consumers/odr</a></p><br />
           <p><b>Urheberrecht: </b>Die auf dieser Webseite zur Verfügung gestellten Inhalte unterliegen, soweit dies rechtlich möglich ist, diversen Schutzrechten (z.B dem Urheberrecht). Eine Verwendung oder Verbreitung von bereitgestelltem Material, bedarf der schriftlichen Zustimmung des Webseitenbetreibers.</p><br />
           <p><b>Haftungsausschluss: </b>Der Betreiber dieser Webseite hat alle Inhalte sowie ausgehende Links mit größtmöglichem Sorgfaltsmaßstab kontrolliert und ausgewählt. Trotzdem wird keine Haftung für den Inhalt externer Webseiten übernommen. Für diesen ist ausschließlich deren jeweiliger Betreiber verantwortlich. Für den Fall, dass Sie auf ausgehende Links aufmerksam werden, welche auf eine Seite mit rechtswidriger Tätigkeit oder rechtswidrigem Inhalt verweisen, ersuchen wir um entsprechenden Hinweis an die obig angeführte Email-Adresse, um betroffene Inhalt umgehend nach § 17 (2) ECG zu entfernen. </p><br />
           <p>Die Urheberrechte Dritter werden vom Betreiber dieser Webseite mit größter Sorgfalt beachtet. Sollten Sie auf eine Urheberrechtsverletzung aufmerksam werden, ersuchen wir auch um einen entsprechenden Hinweis. Bei Bekanntwerden derartiger Rechtsverletzungen wird der Webseitenbetreiber den betroffenen Inhalt umgehend entfernen.</p>
           <br />
-          <h2>Datenschutzerklärung</h2>
-          <p>In folgender Datenschutzerklärung informieren wir Sie über die wichtigsten Aspekte der Datenverarbeitung im Rahmen unserer Webseite. Wir erheben und verarbeiten personenbezogene Daten nur auf Grundlage der gesetzlichen Bestimmungen (Datenschutzgrundverordnung, Telekommunikationsgesetz 2003). </p><br />
+          <h2 id="datenschutz">Datenschutzerklärung</h2>
+          <p>In folgender Datenschutzerklärung informieren wir Sie über die wichtigsten Aspekte der Datenverarbeitung im Rahmen unserer Webseite. Wir erheben und verarbeiten personenbezogene Daten auf Grundlage der Datenschutz-Grundverordnung (DSGVO) und der anwendbaren österreichischen Datenschutz- und Telekommunikationsvorschriften. </p><br />
           <p>Sobald Sie als Benutzer auf unsere Webseite zugreifen oder diese besuchen wird Ihre IP-Adresse, Beginn sowie Beginn und Ende der Sitzung erfasst. Dies ist technisch bedingt und stellt somit ein berechtigtes Interesse iSv Art 6 Abs 1 lit f DSGVO. </p><br />
           <p><b>Kontakt mit uns</b></p>
           <p>Wenn Sie uns über das Kontaktformular oder per E-Mail kontaktieren, verarbeiten wir Ihre Angaben zur Bearbeitung Ihrer Anfrage. Bei Nutzung des Kontaktformulars werden die Angaben zur Zustellung an unseren E-Mail-Dienstleister Resend übermittelt; Google reCAPTCHA wird zur Spam-Prüfung verwendet. Die Daten werden nur so lange aufbewahrt, wie dies für die Bearbeitung und gemäß den gesetzlichen Aufbewahrungspflichten erforderlich ist. Weitere Informationen finden Sie in den Datenschutzhinweisen von <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noreferrer">Resend</a> und <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Google</a>.</p><br />
-          <p><b>Cookies</b></p>    
-          <p>Unsere Website verwendet so genannte Cookies. Dabei handelt es sich um kleine Textdateien, die mit Hilfe des Browsers auf Ihrem Endgerät abgelegt werden. Sie richten keinen Schaden an. Wir nutzen Cookies dazu, unser Angebot nutzerfreundlich zu gestalten. Einige Cookies bleiben auf Ihrem Endgerät gespeichert, bis Sie diese löschen. Sie ermöglichen es uns, Ihren Browser beim nächsten Besuch wiederzuerkennen. Wenn Sie dies nicht wünschen, so können Sie Ihren Browser so einrichten, dass er Sie über das Setzen von Cookies informiert und Sie dies nur im Einzelfall erlauben. Bei der Deaktivierung von Cookies kann die Funktionalität unserer Website eingeschränkt sein.</p><br />
+          <p><b>Einwilligung und optionale Dienste</b></p>
+          <p>Ihre Auswahl zu den Datenschutzeinstellungen wird für höchstens sechs Monate lokal in Ihrem Browser gespeichert. Auch Ihre gewählte Sprache wird lokal gespeichert. Google Analytics wird nur geladen, wenn Sie der Reichweitenmessung zustimmen. Google Maps und Google reCAPTCHA werden nur nach Ihrer Zustimmung zu externen Diensten geladen. Sie können Ihre Auswahl jederzeit über den Link „Datenschutzeinstellungen“ im Fußbereich der Website ändern oder widerrufen. Weitere Informationen zu den Anbietern finden Sie in den Datenschutzhinweisen von <a href="https://policies.google.com/privacy?hl=de" target="_blank" rel="noreferrer">Google</a>.</p><br />
+          <p><b>Google Analytics</b></p>
+          <p>Bei erteilter Einwilligung wird Google Analytics zur Reichweitenmessung eingesetzt. Dabei können Nutzungsdaten und Online-Kennungen durch Google verarbeitet werden. Die Einwilligung können Sie jederzeit über die Datenschutzeinstellungen widerrufen. Details zu den Verarbeitungsbedingungen und möglichen Drittlandübermittlungen finden Sie in den Datenschutzhinweisen von Google.</p><br />
           <p><b>Google Maps</b></p>
-          <p>Unsere Website verwendet Funktionen des Webkartendienstes „Google Maps“. Der Dienstanbieter dieser Funktion ist: </p>
+          <p>Die Karte wird erst geladen, wenn Sie der Nutzung externer Dienste zugestimmt haben. Anbieter ist Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Beim Laden können insbesondere Ihre IP-Adresse und weitere technische Daten an Google übermittelt und auch außerhalb des Europäischen Wirtschaftsraums verarbeitet werden. Informationen hierzu finden Sie in den <a href="https://policies.google.com/privacy?hl=de" target="_blank" rel="noreferrer">Datenschutzhinweisen von Google</a>.</p>
           <p><ul><li>Google Ireland Limited Gordon House, Barrow Street Dublin 4. Ireland. Tel: +353 1 543 1000</li></ul></p>
-          <p>Im Zuge der Nutzung von Google Maps ist es notwendig Ihre IP-Adresse zu speichern und zu verarbeiten. Google überträgt in der Regel an einen Server in den USA und speichert die Daten dort. Die Verarbeitung geschieht durch den Diensteanbieter (oben genannt), der Betreiber dieser Homepage hat keinen Einfluss auf die Übertragung der Daten.</p><br />
-          <p>Die Datenverarbeitung erfolgt auf Basis der gesetzlichen Bestimmungen des § 96 Abs 3 TKG sowie des Art 6 Abs 1 lit f (berechtigtes Interesse) der DSGVO. Die Nutzung von Google Maps erhöht die Auffindbarkeit der Orte, welche auf unserer Webseite bereitgestellt werden. </p><br />
-          <p>Weitere Informationen über den Umgang mit Nutzerdaten des Diensteanbieters „Google“ können Sie der Datenschutzerklärung entnehmen: </p><br />
-          <a href="https://policies.google.com/privacy?hl=de">https://policies.google.com/privacy?hl=de</a><br />
-          <p>Google verarbeitet die Daten auch in den USA, hat sich jedoch dem EU-US Privacy-Shield unterworfen. </p><br />
-          <a href="https://www.privacyshield.gov/EU-US-Framework">https://www.privacyshield.gov/EU-US-Framework </a><br />
-          <p><b>Google Fonts</b></p>
-          <p>Unsere Website verwendet Schriftarten von „Google Fonts“. Der Dienstanbieter dieser Funktion ist: </p>
-          <p><ul><li>Google Ireland Limited Gordon House, Barrow Street Dublin 4. Ireland </li></ul></p>
-          <p>Tel: +353 1 543 1000 </p><br />
-          <p>Beim Aufrufen dieser Webseite lädt Ihr Browser Schriftarten und speichert diese in den Cache. Da Sie, als Besucher der Webseite, Daten des Dienstanbieters empfangen kann Google unter Umständen Cookies auf Ihrem Rechner setzen oder analysieren. </p><br />
-          <p>Die Nutzung von „Google-Fonts“ dient der Optimierung unserer Dienstleistung und der einheitlichen Darstellung von Inhalten. Dies stellt ein berechtigtes Interesse im Sinne von Art. 6 Abs. 1 lit. f DSGVO dar. </p><br />
-          <p>Weitere Informationen zu Google Fonts erhalten Sie unter folgendem Link:</p>
-          <p><ul><li><a href="https://developers.google.com/fonts/faq">https://developers.google.com/fonts/faq</a></li></ul></p>
-          <p>Weitere Informationen über den Umgang mit Nutzerdaten von Google können Sie der Datenschutzerklärung entnehmen:</p>
-          <p><ul><li><a href="https://policies.google.com/privacy?hl=de">https://policies.google.com/privacy?hl=de</a></li></ul></p>
-          <p>Google verarbeitet die Daten auch in den USA, hat sich jedoch dem EU-US Privacy-Shield unterworfen.</p><br />
-          <a href="https://www.privacyshield.gov/EU-US-Framework">https://www.privacyshield.gov/EU-US-Framework</a><br />
+          <p><b>Google reCAPTCHA</b></p>
+          <p>Das Kontaktformular verwendet Google reCAPTCHA zur Abwehr automatisierter Eingaben. reCAPTCHA wird erst geladen, wenn Sie externen Diensten zugestimmt haben. Dabei können technische Nutzungsdaten an Google übermittelt werden. Weitere Informationen finden Sie in den <a href="https://policies.google.com/privacy?hl=de" target="_blank" rel="noreferrer">Datenschutzhinweisen von Google</a> und den <a href="https://policies.google.com/terms?hl=de" target="_blank" rel="noreferrer">Nutzungsbedingungen von Google</a>.</p><br />
           <p><b>Server-Log Files</b></p>
           <p>Diese Webseite und der damit verbundene Provider erhebt im Zuge der Webseitennutzung automatisch Informationen im Rahmen sogenannter „Server-Log Files“. Dies betrifft insbesondere: </p>
           <p>
@@ -300,7 +318,7 @@ export default function Contact() {
           <p>Wenn sie vermuten, dass im Zuge der Verarbeitung Ihrer Daten Verstöße gegen das Datenschutzrecht passiert sind, so haben Sie die Möglichkeit sich bei uns (<a href="mailto:ordination@urologe-khayati.at">ordination@urologe-khayati.at</a>) oder der Datenschutzbehörde zu beschweren.</p><br />
           <p><b>Sie erreichen uns unter folgenden Kontaktdaten:</b></p>
           <p><b>Webseitenbetreiber: </b>Dr. Souhail Khayati</p>
-          <p><b>Telefonnummer: </b>0664 4028584</p>
+          <p><b>Telefonnummer: </b>+43 664 1441636</p>
           <p><b>Email: </b>ordination@urologe-khayati.at</p>
       </Stack>
 
