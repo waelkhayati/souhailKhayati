@@ -273,9 +273,9 @@ export default function MyApp({ Component, pageProps }: AppProps) {
             </button>
           </div>
         ) : null}
-        <NotificationPopup />
+        {!router.pathname.startsWith('/team-chat') ? <NotificationPopup /> : null}
         <Component {...pageProps} />
-        <ClinicAssistant />
+        {!router.pathname.startsWith('/team-chat') ? <ClinicAssistant /> : null}
         <PrivacyConsent
           preferences={consentPreferences}
           ready={consentReady}

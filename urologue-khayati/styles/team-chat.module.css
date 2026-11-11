@@ -1,0 +1,269 @@
+.page {
+    min-height: 100vh;
+    padding: 24px;
+    background: #f5f8fb;
+    color: #20313a;
+    font-family: Arial, sans-serif;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    max-width: 1440px;
+    margin: 0 auto 20px;
+}
+
+.topbar h1,
+.topbar p,
+.threadHeader h2,
+.threadHeader p,
+.conversationList h2 {
+    margin: 0;
+}
+
+.topbar h1 {
+    font-size: 1.5rem;
+}
+
+.topbar p,
+.threadHeader p {
+    margin-top: 5px;
+    color: #53636b;
+    font-size: .9rem;
+}
+
+.signOut,
+.closeChat,
+.replyForm button {
+    min-height: 42px;
+    border: 0;
+    border-radius: 7px;
+    padding: 9px 14px;
+    background: #2f719a;
+    color: white;
+    cursor: pointer;
+    font: inherit;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: minmax(250px, 340px) minmax(0, 1fr);
+    gap: 16px;
+    max-width: 1440px;
+    min-height: min(72vh, 760px);
+    margin: 0 auto;
+}
+
+.conversationList,
+.thread {
+    min-width: 0;
+    border: 1px solid #d8e4ec;
+    border-radius: 14px;
+    background: white;
+    box-shadow: 0 8px 25px rgba(39, 86, 116, .06);
+}
+
+.conversationList {
+    padding: 16px;
+    overflow-y: auto;
+}
+
+.conversationList h2 {
+    margin-bottom: 12px;
+    font-size: 1.05rem;
+}
+
+.conversation {
+    display: grid;
+    width: 100%;
+    gap: 8px;
+    padding: 13px 10px;
+    border: 0;
+    border-bottom: 1px solid #edf2f5;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    text-align: left;
+}
+
+.conversation:hover,
+.selected {
+    background: #edf6fb;
+}
+
+.conversationTitle {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.conversation small {
+    color: #667780;
+    font-size: .75rem;
+}
+
+.openBadge,
+.closedBadge {
+    color: #167443;
+    font-size: .72rem;
+    font-weight: 500;
+}
+
+.closedBadge {
+    color: #667780;
+}
+
+.thread {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.threadHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 17px 20px;
+    border-bottom: 1px solid #e8eef2;
+}
+
+.threadHeader h2 {
+    font-size: 1.05rem;
+}
+
+.threadHeader p {
+    font-size: .78rem;
+}
+
+.closeChat {
+    min-height: 36px;
+    background: #53636b;
+    font-size: .82rem;
+}
+
+.messages {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    min-height: 240px;
+    max-height: 65vh;
+    padding: 18px;
+    overflow-y: auto;
+}
+
+.message {
+    max-width: min(76%, 700px);
+    padding: 11px 13px;
+    border: 1px solid #e3ebf0;
+    border-radius: 13px 13px 13px 3px;
+    background: #f5f8fb;
+    overflow-wrap: anywhere;
+}
+
+.teamMessage {
+    align-self: flex-end;
+    border-color: #d3e8f5;
+    border-radius: 13px 13px 3px 13px;
+    background: #e9f4fb;
+}
+
+.message p {
+    margin: 0 0 6px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+}
+
+.message time {
+    color: #667780;
+    font-size: .68rem;
+}
+
+.noMessages,
+.emptyState {
+    margin: auto;
+    color: #667780;
+    text-align: center;
+}
+
+.replyForm {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 14px;
+    border-top: 1px solid #e8eef2;
+}
+
+.replyForm textarea {
+    min-height: 44px;
+    max-height: 140px;
+    flex: 1;
+    resize: vertical;
+    padding: 10px 12px;
+    border: 1px solid #d5e0e7;
+    border-radius: 8px;
+    color: inherit;
+    font: inherit;
+}
+
+.replyForm button:disabled {
+    cursor: not-allowed;
+    opacity: .6;
+}
+
+.error {
+    margin: 0;
+    padding: 10px 16px;
+    color: #b42318;
+}
+
+.retentionNote {
+    max-width: 1440px;
+    margin: 12px auto 0;
+    color: #667780;
+    font-size: .8rem;
+}
+
+.srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+    white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+    .page {
+        padding: 12px;
+    }
+
+    .layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .conversationList {
+        max-height: 250px;
+    }
+
+    .messages {
+        min-height: 280px;
+        max-height: 48vh;
+    }
+
+    .message {
+        max-width: 90%;
+    }
+
+    .replyForm {
+        align-items: stretch;
+        flex-direction: column;
+    }
+}

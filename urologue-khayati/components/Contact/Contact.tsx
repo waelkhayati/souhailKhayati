@@ -285,12 +285,13 @@ export default function Contact() {
           <p>Bei erteilter Einwilligung wird Google Analytics zur Reichweitenmessung eingesetzt. Dabei können Nutzungsdaten und Online-Kennungen durch Google verarbeitet werden. Die Einwilligung können Sie jederzeit über die Datenschutzeinstellungen widerrufen. Details zu den Verarbeitungsbedingungen und möglichen Drittlandübermittlungen finden Sie in den Datenschutzhinweisen von Google.</p><br />
           <p><b>Google Maps</b></p>
           <p>Die Karte wird erst geladen, wenn Sie der Nutzung externer Dienste zugestimmt haben. Anbieter ist Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Beim Laden können insbesondere Ihre IP-Adresse und weitere technische Daten an Google übermittelt und auch außerhalb des Europäischen Wirtschaftsraums verarbeitet werden. Informationen hierzu finden Sie in den <a href="https://policies.google.com/privacy?hl=de" target="_blank" rel="noreferrer">Datenschutzhinweisen von Google</a>.</p>
-          <p><ul><li>Google Ireland Limited Gordon House, Barrow Street Dublin 4. Ireland. Tel: +353 1 543 1000</li></ul></p>
+          <p>Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland. Tel: +353 1 543 1000</p>
           <p><b>Google reCAPTCHA</b></p>
           <p>Das Kontaktformular verwendet Google reCAPTCHA zur Abwehr automatisierter Eingaben. reCAPTCHA wird erst geladen, wenn Sie externen Diensten zugestimmt haben. Dabei können technische Nutzungsdaten an Google übermittelt werden. Weitere Informationen finden Sie in den <a href="https://policies.google.com/privacy?hl=de" target="_blank" rel="noreferrer">Datenschutzhinweisen von Google</a> und den <a href="https://policies.google.com/terms?hl=de" target="_blank" rel="noreferrer">Nutzungsbedingungen von Google</a>.</p><br />
+          <p><b>Live-Chat mit dem Ordinationsteam</b></p>
+          <p>Der optionale Live-Chat verbindet Sie mit einer Mitarbeiterin oder einem Mitarbeiter der Ordination; Nachrichten werden nicht an Avicenna übermittelt oder von einer KI ausgewertet. Er ist ausschließlich für organisatorische Fragen vorgesehen. Bitte senden Sie keine Gesundheitsdaten, Symptome, Befunde oder Diagnosen. Chat-Nachrichten werden in der von der Ordination verwendeten Neon-Datenbank gespeichert und spätestens nach 30 Tagen gelöscht; Sie können die Unterhaltung auch vorher über „Chat beenden und löschen“ entfernen. Eine E-Mail-Benachrichtigung über eine neue Unterhaltung enthält keine Chat-Nachrichten. Der Chat ist nicht Ende-zu-Ende-verschlüsselt und nicht für Notfälle geeignet. Weitere Einzelheiten zu Speicherort, Auftragsverarbeitung und möglichen Drittlandübermittlungen sind vor Aktivierung mit den jeweiligen Anbietern und der Datenschutzberatung der Ordination zu prüfen.</p><br />
           <p><b>Server-Log Files</b></p>
           <p>Diese Webseite und der damit verbundene Provider erhebt im Zuge der Webseitennutzung automatisch Informationen im Rahmen sogenannter „Server-Log Files“. Dies betrifft insbesondere: </p>
-          <p>
           <ul>
             <li>IP-Adresse oder Hostname </li>
             <li>den verwendeten Browser </li>
@@ -300,12 +301,10 @@ export default function Contact() {
             <li>&quotLeaving-Page&quot (auf welcher URL hat der Benutzer die Webseite verlassen) </li>
             <li>ISP (Internet Service Provider) </li>
           </ul>
-          </p>
           <p>Diese erhobenen Informationen werden nicht personenbezogen verarbeitet oder mit personenbezogenen Daten in Verbindung gebracht. </p><br />
           <p>Der Webseitenbetreiber behält es sich vor, im Falle von Bekanntwerden rechtswidriger Tätigkeiten, diese Daten auszuwerten oder zu überprüfen. </p><br />
           <p><b>Ihre Rechte als Betroffener</b></p>
           <p>Sie als Betroffener haben bezüglich Ihrer Daten, welche bei uns gespeichert sind grundsätzlich ein Recht auf:</p>
-          <p>
           <ul>
             <li>Auskunft</li>
             <li>Löschung der Daten</li>
@@ -314,7 +313,6 @@ export default function Contact() {
             <li>Wiederruf und Widerspruch zur Datenverarbeitung</li>
             <li>Einschränkung</li>
           </ul>
-          </p>
           <p>Wenn sie vermuten, dass im Zuge der Verarbeitung Ihrer Daten Verstöße gegen das Datenschutzrecht passiert sind, so haben Sie die Möglichkeit sich bei uns (<a href="mailto:ordination@urologe-khayati.at">ordination@urologe-khayati.at</a>) oder der Datenschutzbehörde zu beschweren.</p><br />
           <p><b>Sie erreichen uns unter folgenden Kontaktdaten:</b></p>
           <p><b>Webseitenbetreiber: </b>Dr. Souhail Khayati</p>
