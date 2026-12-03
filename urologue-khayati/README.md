@@ -63,4 +63,4 @@ CONTACT_TO_EMAIL=ordination@urologe-khayati.at
 RECAPTCHA_SECRET_KEY=your_recaptcha_secret_key
 ```
 
-The EmailJS public key is available in the EmailJS dashboard under Account > General. Configure the template with `From Email` set to `urologekhayati@gmail.com`, `To Email` set to `ordination@urologe-khayati.at`, and `Reply-To` set to `{{reply_to}}`. The template body can use `name`, `email`, `phone`, and `message`.
+The EmailJS public key is available in the EmailJS dashboard under Account > General. Configure the template with `From Email` set to `urologekhayati@gmail.com`, `To Email` set to `ordination@urologe-khayati.at`, and `Reply-To` set to `{{email}}`. The template body can use `name`, `email`, `phone`, and `message`.
