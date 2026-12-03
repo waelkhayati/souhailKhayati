@@ -49,3 +49,17 @@ The admin page is protected with:
 - No trusted auth state in browser JavaScript
 
 Do not commit real credentials into version control. Use your deployment platform's secret environment variables instead.
+
+## Contact email configuration
+
+The contact form sends messages through EmailJS. Configure these variables locally or in the deployment platform:
+
+```text
+EMAILJS_SERVICE_ID=service_qskou9m
+EMAILJS_TEMPLATE_ID=template_zcmubp9
+EMAILJS_PUBLIC_KEY=Koqy_BPWTmF59J1Y_
+EMAILJS_FROM_EMAIL=urologekhayati@gmail.com
+CONTACT_TO_EMAIL=ordination@urologe-khayati.at
+```
+
+The EmailJS public key is available in the EmailJS dashboard under Account > General. Configure the template with `From Email` set to `urologekhayati@gmail.com`, `To Email` set to `ordination@urologe-khayati.at`, and `Reply-To` set to `{{email}}`. The template body can use `name`, `email`, `phone`, and `message`.
