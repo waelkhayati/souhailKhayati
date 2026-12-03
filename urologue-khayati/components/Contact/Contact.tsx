@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import style from './contact.module.css'
-import { Stack, Box, Button, TextField, Alert, useMediaQuery, FormHelperText } from '@mui/material'
+import { Stack, Box, Button, TextField, Alert, useMediaQuery } from '@mui/material'
 import { I18nContext, LanguageContext } from '../../pages/_app'
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -8,15 +8,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import Snackbar from '@mui/material/Snackbar';
 import { useOpeningHours } from '../../lib/use-opening-hours';
 import emailjs from '@emailjs/browser';
-import {
-  EReCaptchaV2Size,
-  EReCaptchaV2Theme,
-  ReCaptchaProvider,
-  ReCaptchaV2,
-} from 'react-recaptcha-x';
-
-
-
 const schema = z.object({
   name: z.string().min(1, "please_enter_your_name"),
   email: z.string().min(1, "please_enter_your_email").email("invalid_email"),
@@ -70,41 +61,10 @@ export default function Contact() {
 
   const [submissionStatus, setSubmissionStatus] = useState<'success' | 'error' | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [captchaToken, setCaptchaToken] = useState('')
-  const [captchaError, setCaptchaError] = useState(false)
-  const [captchaKey, setCaptchaKey] = useState(0)
-
-  const captchaCallback = (result: string | false | Error) => {
-    if (typeof result === 'string') {
-      setCaptchaToken(result);
-      setCaptchaError(false);
-    } else {
-      setCaptchaToken('');
-      if (result instanceof Error) {
-        console.error('CAPTCHA verification could not be completed:', result);
-      }
-    }
-  }
-
   const onSubmit = async (values: ContactFormValues) => {
-    if (!captchaToken) {
-      setCaptchaError(true);
-      return;
-    }
-
     setIsSubmitting(true);
     setSubmissionStatus(null);
     try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...values, captchaToken }),
-      });
-
-      if (!response.ok) {
-        throw new Error(`Contact request failed with status ${response.status}`);
-      }
-
       await emailjs.send(
         EMAILJS_SERVICE_ID,
         EMAILJS_TEMPLATE_ID,
@@ -121,15 +81,9 @@ export default function Contact() {
       );
 
       reset();
-      setCaptchaKey((key) => key + 1);
-      setCaptchaToken('');
-      setCaptchaError(false);
       setSubmissionStatus('success');
     } catch (error) {
       console.error('Contact form submission failed:', error instanceof Error ? error.message : error);
-      setCaptchaKey((key) => key + 1);
-      setCaptchaToken('');
-      setCaptchaError(false);
       setSubmissionStatus('error');
     } finally {
       setIsSubmitting(false);
@@ -214,22 +168,6 @@ export default function Contact() {
             />
 
             <Stack className={style.hello} justifyContent={'space-between'} direction={mobile?"column":"row"}>
-              <Box width={"304px"} style={mobile?{marginLeft:"auto"}:{}}>
-                <ReCaptchaProvider
-                  siteKeyV2="6Lcprc0nAAAAAPs9QBtfOBvX_oD1-nqGShDiMI2q"
-                  langCode={locale.split(/[-_]/)[0]}
-                  hideV3Badge={true}
-                >
-                  <ReCaptchaV2
-                    key={captchaKey}
-                    callback={captchaCallback}
-                    theme={EReCaptchaV2Theme.Light}
-                    size={EReCaptchaV2Size.Normal}
-                    tabindex={0}
-                  />
-                </ReCaptchaProvider>
-                {captchaError&&<FormHelperText sx={{color:"#d32f2f"}}>{i18n.contactCaptchaRequired}</FormHelperText>}
-              </Box>
               <Button 
                 type="submit"    
                 disabled={isSubmitting}
@@ -266,7 +204,7 @@ export default function Contact() {
           <p>In folgender Datenschutzerklärung informieren wir Sie über die wichtigsten Aspekte der Datenverarbeitung im Rahmen unserer Webseite. Wir erheben und verarbeiten personenbezogene Daten nur auf Grundlage der gesetzlichen Bestimmungen (Datenschutzgrundverordnung, Telekommunikationsgesetz 2003). </p><br />
           <p>Sobald Sie als Benutzer auf unsere Webseite zugreifen oder diese besuchen wird Ihre IP-Adresse, Beginn sowie Beginn und Ende der Sitzung erfasst. Dies ist technisch bedingt und stellt somit ein berechtigtes Interesse iSv Art 6 Abs 1 lit f DSGVO. </p><br />
           <p><b>Kontakt mit uns</b></p>
-          <p>Wenn Sie uns über das Kontaktformular oder per E-Mail kontaktieren, verarbeiten wir Ihre Angaben zur Bearbeitung Ihrer Anfrage. Bei Nutzung des Kontaktformulars werden die Angaben zur Zustellung an unseren E-Mail-Dienstleister EmailJS übermittelt; Google reCAPTCHA wird zur Spam-Prüfung verwendet. Die Daten werden nur so lange aufbewahrt, wie dies für die Bearbeitung und gemäß den gesetzlichen Aufbewahrungspflichten erforderlich ist. Weitere Informationen finden Sie in den Datenschutzhinweisen von <a href="https://www.emailjs.com/legal/privacy-policy/" target="_blank" rel="noreferrer">EmailJS</a> und <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Google</a>.</p><br />
+          <p>Wenn Sie uns über das Kontaktformular oder per E-Mail kontaktieren, verarbeiten wir Ihre Angaben zur Bearbeitung Ihrer Anfrage. Bei Nutzung des Kontaktformulars werden die Angaben zur Zustellung an unseren E-Mail-Dienstleister EmailJS übermittelt. Die Daten werden nur so lange aufbewahrt, wie dies für die Bearbeitung und gemäß den gesetzlichen Aufbewahrungspflichten erforderlich ist. Weitere Informationen finden Sie in den Datenschutzhinweisen von <a href="https://www.emailjs.com/legal/privacy-policy/" target="_blank" rel="noreferrer">EmailJS</a>.</p><br />
           <p><b>Cookies</b></p>    
           <p>Unsere Website verwendet so genannte Cookies. Dabei handelt es sich um kleine Textdateien, die mit Hilfe des Browsers auf Ihrem Endgerät abgelegt werden. Sie richten keinen Schaden an. Wir nutzen Cookies dazu, unser Angebot nutzerfreundlich zu gestalten. Einige Cookies bleiben auf Ihrem Endgerät gespeichert, bis Sie diese löschen. Sie ermöglichen es uns, Ihren Browser beim nächsten Besuch wiederzuerkennen. Wenn Sie dies nicht wünschen, so können Sie Ihren Browser so einrichten, dass er Sie über das Setzen von Cookies informiert und Sie dies nur im Einzelfall erlauben. Bei der Deaktivierung von Cookies kann die Funktionalität unserer Website eingeschränkt sein.</p><br />
           <p><b>Google Maps</b></p>
