@@ -60,9 +60,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(400).json({ message: 'Please check the submitted form fields.' });
   }
 
-  const { RESEND_API_KEY, RESEND_FROM_EMAIL, CONTACT_TO_EMAIL, RECAPTCHA_SECRET_KEY } = process.env;
-  if (!RESEND_API_KEY || !RESEND_FROM_EMAIL || !CONTACT_TO_EMAIL || !RECAPTCHA_SECRET_KEY) {
-    console.error('Contact form is missing Resend or reCAPTCHA server configuration.');
+  const { EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, EMAILJS_PUBLIC_KEY, EMAILJS_FROM_EMAIL, CONTACT_TO_EMAIL, RECAPTCHA_SECRET_KEY } = process.env;
+  const emailJsServiceId = EMAILJS_SERVICE_ID || 'service_qskou9m';
+  const emailJsTemplateId = EMAILJS_TEMPLATE_ID || 'template_zcmubp9';
+  const emailJsPublicKey = EMAILJS_PUBLIC_KEY || 'Koqy_BPWTmF59J1Y_';
+  const emailJsFromEmail = EMAILJS_FROM_EMAIL || 'urologekhayati@gmail.com';
+  const contactToEmail = CONTACT_TO_EMAIL || 'ordination@urologe-khayati.at';
+
+  if (!RECAPTCHA_SECRET_KEY) {
+    console.error('Contact form is missing EmailJS or reCAPTCHA server configuration.');
     return res.status(503).json({ message: 'Contact form is not configured.' });
   }
 
@@ -87,15 +93,27 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(400).json({ message: 'CAPTCHA verification failed.' });
     }
 
-    const resendResponse = await fetch('https://api.resend.com/emails', {
+    const emailJsResponse = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${RESEND_API_KEY}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: RESEND_FROM_EMAIL,
-        to: [CONTACT_TO_EMAIL],
+        service_id: emailJsServiceId,
+        template_id: emailJsTemplateId,
+        user_id: emailJsPublicKey,
+        template_params: {
+          name,
+          email,
+          from_email: emailJsFromEmail,
+          reply_to: email,
+          phone,
+          message,
+          to_email: contactToEmail,
+        },
+        /*
+        from: contactToEmail,
+        to: [contactToEmail],
         reply_to: email,
         subject: 'Neue Kontaktanfrage über urologe-khayati.at',
         text: [
@@ -145,14 +163,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             </body>
           </html>
         `,
+        */
       }),
       signal: AbortSignal.timeout(15000),
     });
 
-    if (!resendResponse.ok) {
-      const providerError = await resendResponse.text();
-      console.error('Resend rejected contact email:', {
-        status: resendResponse.status,
+    if (!emailJsResponse.ok) {
+      const providerError = await emailJsResponse.text();
+      console.error('EmailJS rejected contact email:', {
+        status: emailJsResponse.status,
         response: providerError.slice(0, 1000),
       });
       return res.status(502).json({ message: 'The email provider could not deliver the message.' });
