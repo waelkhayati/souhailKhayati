@@ -68,7 +68,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const contactToEmail = CONTACT_TO_EMAIL || 'ordination@urologe-khayati.at';
 
   if (!RECAPTCHA_SECRET_KEY) {
-    console.error('Contact form is missing EmailJS or reCAPTCHA server configuration.');
+    console.error('Contact form is missing reCAPTCHA server configuration.');
     return res.status(503).json({ message: 'Contact form is not configured.' });
   }
 
@@ -92,6 +92,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (!captchaResult.success) {
       return res.status(400).json({ message: 'CAPTCHA verification failed.' });
     }
+
+    // EmailJS delivery runs in the browser via @emailjs/browser. This route only verifies CAPTCHA.
+    return res.status(200).json({ message: 'CAPTCHA verified.' });
 
     const emailJsResponse = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
       method: 'POST',

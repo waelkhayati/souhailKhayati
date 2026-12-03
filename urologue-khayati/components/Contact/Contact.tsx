@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Snackbar from '@mui/material/Snackbar';
 import { useOpeningHours } from '../../lib/use-opening-hours';
+import emailjs from '@emailjs/browser';
 import {
   EReCaptchaV2Size,
   EReCaptchaV2Theme,
@@ -24,6 +25,10 @@ const schema = z.object({
 });
 
 type ContactFormValues = z.infer<typeof schema>;
+
+const EMAILJS_SERVICE_ID = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || 'service_qskou9m';
+const EMAILJS_TEMPLATE_ID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || 'template_zcmubp9';
+const EMAILJS_PUBLIC_KEY = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || 'Koqy_BPWTmF59J1Y_';
 
 export default function Contact() {
 
@@ -99,6 +104,21 @@ export default function Contact() {
       if (!response.ok) {
         throw new Error(`Contact request failed with status ${response.status}`);
       }
+
+      await emailjs.send(
+        EMAILJS_SERVICE_ID,
+        EMAILJS_TEMPLATE_ID,
+        {
+          name: values.name,
+          email: values.email,
+          from_email: 'urologekhayati@gmail.com',
+          reply_to: values.email,
+          phone: values.phone,
+          message: values.message,
+          to_email: 'ordination@urologe-khayati.at',
+        },
+        EMAILJS_PUBLIC_KEY
+      );
 
       reset();
       setCaptchaKey((key) => key + 1);
