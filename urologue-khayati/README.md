@@ -52,14 +52,18 @@ Do not commit real credentials into version control. Use your deployment platfor
 
 ## Contact email configuration
 
-The contact form sends messages through EmailJS. Configure these variables locally or in the deployment platform:
+The contact form sends messages directly from the browser through EmailJS. Configure these public variables locally or in the deployment platform:
 
 ```text
-EMAILJS_SERVICE_ID=service_qskou9m
-EMAILJS_TEMPLATE_ID=template_zcmubp9
-EMAILJS_PUBLIC_KEY=Koqy_BPWTmF59J1Y_
+NEXT_PUBLIC_EMAILJS_SERVICE_ID=service_qskou9m
+NEXT_PUBLIC_EMAILJS_TEMPLATE_ID=template_zcmubp9
+NEXT_PUBLIC_EMAILJS_PUBLIC_KEY=your_emailjs_public_key
 EMAILJS_FROM_EMAIL=urologekhayati@gmail.com
 CONTACT_TO_EMAIL=ordination@urologe-khayati.at
 ```
 
-The EmailJS public key is available in the EmailJS dashboard under Account > General. Configure the template with `From Email` set to `urologekhayati@gmail.com`, `To Email` set to `ordination@urologe-khayati.at`, and `Reply-To` set to `{{email}}`. The template body can use `name`, `email`, `phone`, and `message`.
+The public key is available in the EmailJS dashboard under Account > General. Configure template `template_zcmubp9` with `From Email` set to `urologekhayati@gmail.com`, `To Email` set to `ordination@urologe-khayati.at`, and `Reply-To` set to `{{email}}`. The template body can use `name`, `email`, `phone`, and `message`.
+
+EmailJS reCAPTCHA V2 verification must remain disabled for this template because the website contact form does not use CAPTCHA.
+
+Do not commit private credentials. The EmailJS public key is safe to expose in client-side code; keep database credentials and other secrets only in local `.env.local` or deployment-platform environment variables.
