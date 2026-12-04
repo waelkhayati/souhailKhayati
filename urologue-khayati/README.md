@@ -52,17 +52,17 @@ Do not commit real credentials into version control. Use your deployment platfor
 
 ## Contact email configuration
 
-The contact form sends messages directly from the browser through EmailJS. Configure these public variables locally or in the deployment platform:
+The contact form sends messages directly from the browser through EmailJS. Configure these variables locally or in the deployment platform, using values from your private EmailJS account:
 
 ```text
-NEXT_PUBLIC_EMAILJS_SERVICE_ID=service_qskou9m
-NEXT_PUBLIC_EMAILJS_TEMPLATE_ID=template_zcmubp9
-NEXT_PUBLIC_EMAILJS_PUBLIC_KEY=your_emailjs_public_key
-EMAILJS_FROM_EMAIL=urologekhayati@gmail.com
-CONTACT_TO_EMAIL=ordination@urologe-khayati.at
+NEXT_PUBLIC_EMAILJS_SERVICE_ID=your_service_id
+NEXT_PUBLIC_EMAILJS_TEMPLATE_ID=your_template_id
+NEXT_PUBLIC_EMAILJS_PUBLIC_KEY=your_public_key
+EMAILJS_FROM_EMAIL=your_sender_email
+CONTACT_TO_EMAIL=your_recipient_email
 ```
 
-The public key is available in the EmailJS dashboard under Account > General. Configure template `template_zcmubp9` with `From Email` set to `urologekhayati@gmail.com`, `To Email` set to `ordination@urologe-khayati.at`, and `Reply-To` set to `{{email}}`. The template body can use `name`, `email`, `phone`, and `message`.
+Configure the EmailJS template with your sender and recipient addresses, `Reply-To` set to `{{email}}`, and a body using `name`, `email`, `phone`, and `message`. Keep account-specific identifiers and addresses out of public documentation.
 
 EmailJS reCAPTCHA V2 verification must remain disabled for this template because the website contact form does not use CAPTCHA.
 
