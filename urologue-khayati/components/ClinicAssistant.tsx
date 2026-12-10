@@ -13,7 +13,8 @@ const assistantCopy = {
     open: 'Avicenna öffnen',
     close: 'Assistent schließen',
     welcome: 'Hallo! Ich bin Avicenna und helfe Ihnen mit Informationen zur Ordination.',
-    privacy: 'Bitte geben Sie hier keine persönlichen oder medizinischen Daten ein. Ihre Nachricht wird nicht gespeichert oder versendet.',
+    privacy: 'Bitte geben Sie hier keine persönlichen oder medizinischen Daten ein. Ihre Frage wird zur Antwortgenerierung an einen externen KI-Dienst gesendet. Bitte konsultieren Sie immer einen Arzt.',
+    consent: 'Ich habe verstanden, dass meine Frage an einen externen KI-Dienst übermittelt wird, und stimme der Verarbeitung zu.',
     placeholder: 'Ihre Frage …',
     send: 'Senden',
     topics: [
@@ -41,7 +42,8 @@ const assistantCopy = {
     open: 'Open Avicenna',
     close: 'Close assistant',
     welcome: 'Hello! I’m Avicenna, and I can help with information about the practice.',
-    privacy: 'Please do not enter personal or medical details. Your message is not saved or sent anywhere.',
+    privacy: 'Please do not enter personal or medical details. Your question is sent to an external AI service to generate a basic answer. Always consult a doctor.',
+    consent: 'I understand that my question will be sent to an external AI service and consent to this processing.',
     placeholder: 'Ask a question …',
     send: 'Send',
     topics: [
@@ -69,7 +71,8 @@ const assistantCopy = {
     open: 'Ouvrir Avicenna',
     close: 'Fermer l’assistant',
     welcome: 'Bonjour ! Je suis Avicenna et je peux vous renseigner sur le cabinet.',
-    privacy: 'Veuillez ne pas saisir de données personnelles ou médicales. Votre message n’est ni enregistré ni envoyé.',
+    privacy: 'Veuillez ne pas saisir de données personnelles ou médicales. Votre question est envoyée à un service d’IA externe pour générer une réponse simple. Consultez toujours un médecin.',
+    consent: 'Je comprends que ma question sera envoyée à un service d’IA externe et j’accepte ce traitement.',
     placeholder: 'Votre question…',
     send: 'Envoyer',
     topics: [
@@ -97,7 +100,8 @@ const assistantCopy = {
     open: 'Apri Avicenna',
     close: 'Chiudi l’assistente',
     welcome: 'Ciao! Sono Avicenna e posso aiutarti con informazioni sullo studio.',
-    privacy: 'Non inserire dati personali o medici. Il messaggio non viene salvato né inviato.',
+    privacy: 'Non inserire dati personali o medici. La domanda viene inviata a un servizio di IA esterno per generare una risposta di base. Consultare sempre un medico.',
+    consent: 'Comprendo che la mia domanda sarà inviata a un servizio di IA esterno e acconsento a questo trattamento.',
     placeholder: 'Scrivi una domanda…',
     send: 'Invia',
     topics: [
@@ -125,7 +129,8 @@ const assistantCopy = {
     open: 'افتح Avicenna',
     close: 'أغلق المساعد',
     welcome: 'مرحباً! أنا Avicenna ويمكنني مساعدتك بمعلومات عن العيادة.',
-    privacy: 'يرجى عدم إدخال معلومات شخصية أو طبية. لا يتم حفظ رسالتك أو إرسالها.',
+    privacy: 'يرجى عدم إدخال معلومات شخصية أو طبية. يتم إرسال سؤالك إلى خدمة خارجية للذكاء الاصطناعي لإنشاء إجابة أساسية. استشر الطبيب دائماً.',
+    consent: 'أفهم أن سؤالي سيُرسل إلى خدمة خارجية للذكاء الاصطناعي وأوافق على هذه المعالجة.',
     placeholder: 'اكتب سؤالك…',
     send: 'إرسال',
     topics: [
@@ -246,6 +251,8 @@ export default function ClinicAssistant() {
   const [question, setQuestion] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [announcement, setAnnouncement] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [hasConsent, setHasConsent] = useState(false);
   const nextId = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const messagesRef = useRef<HTMLDivElement>(null);
@@ -254,6 +261,7 @@ export default function ClinicAssistant() {
     setQuestion('');
     setMessages([]);
     setAnnouncement('');
+    setHasConsent(false);
   }, [locale]);
 
   useEffect(() => {
@@ -264,19 +272,32 @@ export default function ClinicAssistant() {
     messagesRef.current?.scrollTo({ top: messagesRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages]);
 
-  const submitQuestion = (value: string) => {
+  const submitQuestion = async (value: string) => {
     const text = value.trim();
-    if (!text) return;
+    if (!text || isLoading || !hasConsent) return;
 
     const topic = getTopic(text);
-    const reply = copy.answers[topic];
-    setMessages((current) => [
-      ...current,
-      { id: nextId.current++, sender: 'visitor', text },
-      { id: nextId.current++, sender: 'assistant', text: reply, topic },
-    ]);
-    setAnnouncement(reply);
+    setMessages((current) => [...current, { id: nextId.current++, sender: 'visitor', text }]);
     setQuestion('');
+    setIsLoading(true);
+
+    try {
+      const response = await fetch('/api/avicenna', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: text, locale }),
+      });
+      const data = await response.json();
+      const reply = typeof data.answer === 'string' && data.answer.trim() ? data.answer : copy.answers[topic];
+      setMessages((current) => [...current, { id: nextId.current++, sender: 'assistant', text: reply, topic }]);
+      setAnnouncement(reply);
+    } catch {
+      const reply = copy.answers[topic];
+      setMessages((current) => [...current, { id: nextId.current++, sender: 'assistant', text: reply, topic }]);
+      setAnnouncement(reply);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -331,7 +352,8 @@ export default function ClinicAssistant() {
                 )}
               </div>
             ))}
-            {(messages.length === 0 || ['greeting', 'unknown'].includes(messages[messages.length - 1]?.topic ?? '')) && (
+            {isLoading && <p className={`${styles.message} ${styles.assistantMessage}`} aria-label="Loading">…</p>}
+            {!isLoading && (messages.length === 0 || ['greeting', 'unknown'].includes(messages[messages.length - 1]?.topic ?? '')) && (
               <div className={styles.quickQuestions}>
                 {copy.topics.map(({ topic, label }) => (
                   <button key={topic} type="button" onClick={() => submitQuestion(label)}>
@@ -343,6 +365,10 @@ export default function ClinicAssistant() {
           </div>
 
           <p className={styles.privacyNote}>{copy.privacy}</p>
+          <label className={styles.privacyNote}>
+            <input type="checkbox" checked={hasConsent} onChange={(event) => setHasConsent(event.target.checked)} />{' '}
+            {copy.consent}
+          </label>
           <form className={styles.form} onSubmit={handleSubmit}>
             <label className={styles.visuallyHidden} htmlFor="clinic-assistant-question">
               {copy.placeholder}
@@ -357,7 +383,7 @@ export default function ClinicAssistant() {
               placeholder={copy.placeholder}
               autoComplete="off"
             />
-            <button type="submit" disabled={!question.trim()}>{copy.send}</button>
+            <button type="submit" disabled={!question.trim() || isLoading || !hasConsent}>{isLoading ? '…' : copy.send}</button>
           </form>
           <span className={styles.visuallyHidden} role="status">{announcement}</span>
         </section>

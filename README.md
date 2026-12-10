@@ -19,7 +19,7 @@ This project is the public website for Dr. Souhail Khayati’s medical practice.
 
 - **Five languages:** German, English, French, Italian, and Arabic, including right-to-left layout for Arabic.
 - **Practice information:** doctor profile, clinic information, services, contact details, and appointment enquiries.
-- **Avicenna:** a small, local FAQ assistant for common questions about the practice. It does not send or store visitor messages and does not provide medical advice.
+- **Avicenna:** a tightly constrained medical-information assistant backed by a free OpenRouter instruct model when configured. It answers basic questions only, does not diagnose or prescribe, and directs patients to a qualified doctor.
 - **Contact form:** server-side validation, Google reCAPTCHA, and email delivery through Resend.
 - **Search foundations:** server-rendered pages, localized metadata, canonical and `hreflang` links, structured data, `robots.txt`, and an XML sitemap.
 - **Responsive interface:** designed for desktop and mobile screens.
@@ -88,11 +88,21 @@ Database-backed functionality uses:
 DATABASE_URL=
 ```
 
+Avicenna can use the free `meta-llama/llama-3.3-8b-instruct:free` model through OpenRouter. Add the server-only key below to enable model responses; without it, the assistant uses safe fallback responses:
+
+```text
+OPENROUTER_API_KEY=
+OPENROUTER_MODEL=nvidia/nemotron-3.5-lightning:free
+NEXT_PUBLIC_SITE_URL=https://urologe-khayati.at
+```
+
+Questions are truncated and are not stored as chat history by this application. They are transmitted to the configured external model provider for processing. The provider key is never exposed to the browser.
+
 The Resend sender address must belong to a domain verified with Resend. For database initialization and deployment notes, see [`urologue-khayati/DATABASE_SETUP.md`](./urologue-khayati/DATABASE_SETUP.md).
 
 ## Privacy and medical information
 
-Avicenna only responds to a small set of predefined practice FAQs. Visitors should not enter personal or medical details into it. It is not a diagnostic tool and does not replace advice from a qualified healthcare professional.
+Visitors should not enter personal or medical details into Avicenna. It is not a diagnostic tool, does not provide consultations, and does not replace advice from a qualified healthcare professional. In an emergency, contact local emergency services.
 
 ## License
 

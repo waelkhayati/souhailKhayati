@@ -205,6 +205,11 @@ export default function Contact() {
           <p>Sobald Sie als Benutzer auf unsere Webseite zugreifen oder diese besuchen wird Ihre IP-Adresse, Beginn sowie Beginn und Ende der Sitzung erfasst. Dies ist technisch bedingt und stellt somit ein berechtigtes Interesse iSv Art 6 Abs 1 lit f DSGVO. </p><br />
           <p><b>Kontakt mit uns</b></p>
           <p>Wenn Sie uns über das Kontaktformular oder per E-Mail kontaktieren, verarbeiten wir Ihre Angaben zur Bearbeitung Ihrer Anfrage. Bei Nutzung des Kontaktformulars werden die Angaben zur Zustellung an unseren E-Mail-Dienstleister EmailJS übermittelt. Die Daten werden nur so lange aufbewahrt, wie dies für die Bearbeitung und gemäß den gesetzlichen Aufbewahrungspflichten erforderlich ist. Weitere Informationen finden Sie in den Datenschutzhinweisen von <a href="https://www.emailjs.com/legal/privacy-policy/" target="_blank" rel="noreferrer">EmailJS</a>.</p><br />
+          <p><b>KI-Assistent Avicenna und OpenRouter</b></p>
+          <p>Der freiwillig nutzbare KI-Assistent verarbeitet ausschließlich die von Ihnen eingegebene Frage, um eine allgemeine, kurze Informationsantwort zu erzeugen. Bitte geben Sie keine Namen, Kontaktdaten, Gesundheitsdaten, Symptome, Befunde, Bilder oder andere vertrauliche Informationen ein. Der Assistent ist keine Ärztin bzw. kein Arzt, stellt keine Diagnose und ersetzt keine ärztliche Beratung.</p>
+          <p>Wenn Sie eine Frage absenden, wird der eingegebene Text an OpenRouter, Inc. als externen Dienstleister übermittelt und von dort zur ausgewählten Modellanbieter-Infrastruktur weitergeleitet. OpenRouter und die jeweiligen Modellanbieter können eigene Datenschutz-, Speicher- und Trainingsregeln anwenden. Weitere Informationen: <a href="https://openrouter.ai/privacy/" target="_blank" rel="noreferrer">Datenschutzerklärung von OpenRouter</a> und <a href="https://openrouter.ai/nvidia/nemotron-3.5-lightning%3Afree" target="_blank" rel="noreferrer">Informationen zum verwendeten Modell</a>.</p>
+          <p>Die Verarbeitung dient ausschließlich der Beantwortung der Frage und erfolgt nicht zur automatisierten medizinischen Entscheidung. Die Nutzung ist freiwillig. Für diese Funktion werden auf dieser Website keine Chatverläufe dauerhaft gespeichert; Übertragungen und mögliche Speicherungen beim externen Dienstleister richten sich nach dessen Datenschutzbestimmungen. Eine Übermittlung von Gesundheitsdaten ist ausdrücklich nicht vorgesehen.</p>
+          <p>Rechtsgrundlage, Aufbewahrungsdauer, Auftragsverarbeitungsverhältnisse und etwaige Drittlandübermittlungen sind vom Betreiber vor dem produktiven Einsatz mit der zuständigen Datenschutzberatung zu prüfen und gegebenenfalls durch geeignete Einwilligungs- und Transfermechanismen abzusichern. Ihre Rechte, einschließlich Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch und Beschwerde bei der Datenschutzbehörde, bleiben unberührt. Für Datenschutzanfragen kontaktieren Sie <a href="mailto:ordination@urologe-khayati.at">ordination@urologe-khayati.at</a>.</p><br />
           <p><b>Cookies</b></p>    
           <p>Unsere Website verwendet so genannte Cookies. Dabei handelt es sich um kleine Textdateien, die mit Hilfe des Browsers auf Ihrem Endgerät abgelegt werden. Sie richten keinen Schaden an. Wir nutzen Cookies dazu, unser Angebot nutzerfreundlich zu gestalten. Einige Cookies bleiben auf Ihrem Endgerät gespeichert, bis Sie diese löschen. Sie ermöglichen es uns, Ihren Browser beim nächsten Besuch wiederzuerkennen. Wenn Sie dies nicht wünschen, so können Sie Ihren Browser so einrichten, dass er Sie über das Setzen von Cookies informiert und Sie dies nur im Einzelfall erlauben. Bei der Deaktivierung von Cookies kann die Funktionalität unserer Website eingeschränkt sein.</p><br />
           <p><b>Google Maps</b></p>
@@ -214,8 +219,7 @@ export default function Contact() {
           <p>Die Datenverarbeitung erfolgt auf Basis der gesetzlichen Bestimmungen des § 96 Abs 3 TKG sowie des Art 6 Abs 1 lit f (berechtigtes Interesse) der DSGVO. Die Nutzung von Google Maps erhöht die Auffindbarkeit der Orte, welche auf unserer Webseite bereitgestellt werden. </p><br />
           <p>Weitere Informationen über den Umgang mit Nutzerdaten des Diensteanbieters „Google“ können Sie der Datenschutzerklärung entnehmen: </p><br />
           <a href="https://policies.google.com/privacy?hl=de">https://policies.google.com/privacy?hl=de</a><br />
-          <p>Google verarbeitet die Daten auch in den USA, hat sich jedoch dem EU-US Privacy-Shield unterworfen. </p><br />
-          <a href="https://www.privacyshield.gov/EU-US-Framework">https://www.privacyshield.gov/EU-US-Framework </a><br />
+          <p>Bei einer Übermittlung in Drittländer gelten die jeweils anwendbaren Datenschutz- und Transfermechanismen. Bitte prüfen Sie die aktuelle Datenschutzerklärung von Google.</p><br />
           <p><b>Google Fonts</b></p>
           <p>Unsere Website verwendet Schriftarten von „Google Fonts“. Der Dienstanbieter dieser Funktion ist: </p>
           <p><ul><li>Google Ireland Limited Gordon House, Barrow Street Dublin 4. Ireland </li></ul></p>
@@ -226,8 +230,7 @@ export default function Contact() {
           <p><ul><li><a href="https://developers.google.com/fonts/faq">https://developers.google.com/fonts/faq</a></li></ul></p>
           <p>Weitere Informationen über den Umgang mit Nutzerdaten von Google können Sie der Datenschutzerklärung entnehmen:</p>
           <p><ul><li><a href="https://policies.google.com/privacy?hl=de">https://policies.google.com/privacy?hl=de</a></li></ul></p>
-          <p>Google verarbeitet die Daten auch in den USA, hat sich jedoch dem EU-US Privacy-Shield unterworfen.</p><br />
-          <a href="https://www.privacyshield.gov/EU-US-Framework">https://www.privacyshield.gov/EU-US-Framework</a><br />
+          <p>Bei einer Übermittlung in Drittländer gelten die jeweils anwendbaren Datenschutz- und Transfermechanismen. Bitte prüfen Sie die aktuelle Datenschutzerklärung von Google.</p><br />
           <p><b>Server-Log Files</b></p>
           <p>Diese Webseite und der damit verbundene Provider erhebt im Zuge der Webseitennutzung automatisch Informationen im Rahmen sogenannter „Server-Log Files“. Dies betrifft insbesondere: </p>
           <p>
