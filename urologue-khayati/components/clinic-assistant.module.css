@@ -145,6 +145,26 @@
     line-height: 1.45;
 }
 
+.humanChatButton{
+    align-self: flex-start;
+    margin: 0 16px 10px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--primary-dark);
+    cursor: pointer;
+    font: inherit;
+    font-size: .78rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.humanChatButton:focus-visible{
+    outline: 3px solid #183e57;
+    outline-offset: 3px;
+}
+
 .form{
     display: flex;
     align-items: center;

@@ -1,0 +1,174 @@
+.panel {
+    display: flex;
+    min-height: 260px;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    overflow-y: auto;
+}
+
+.info {
+    display: grid;
+    gap: 8px;
+    color: #53636b;
+    font-size: .79rem;
+    line-height: 1.5;
+}
+
+.info p {
+    margin: 0;
+}
+
+.info a {
+    color: #2f719a;
+    font-weight: 600;
+}
+
+.startForm {
+    display: grid;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #e6edf2;
+}
+
+.startForm label {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: #20313a;
+    font-size: .78rem;
+    line-height: 1.45;
+}
+
+.startForm input {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+    margin: 1px 0 0;
+    accent-color: #2f719a;
+}
+
+.startForm button,
+.messageForm button,
+.footer button {
+    min-height: 38px;
+    border: 0;
+    border-radius: 999px;
+    padding: 8px 12px;
+    background: #2f719a;
+    color: white;
+    cursor: pointer;
+    font: inherit;
+    font-size: .78rem;
+    font-weight: 600;
+}
+
+.startForm button:disabled,
+.messageForm button:disabled,
+.footer button:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+}
+
+.startForm .secondary,
+.footer .secondary {
+    border: 1px solid #c9dce8;
+    background: white;
+    color: #2f719a;
+}
+
+.waiting {
+    margin: 0;
+    color: #53636b;
+    font-size: .76rem;
+    line-height: 1.4;
+}
+
+.messages {
+    display: flex;
+    min-height: 100px;
+    max-height: 270px;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+}
+
+.message {
+    align-self: flex-start;
+    max-width: 92%;
+    padding: 9px 11px;
+    border: 1px solid #e6edf2;
+    border-radius: 12px 12px 12px 3px;
+    background: #f5f8fb;
+    overflow-wrap: anywhere;
+}
+
+.visitorMessage {
+    align-self: flex-end;
+    border-color: #d7eaf6;
+    border-radius: 12px 12px 3px 12px;
+    background: #e9f4fb;
+}
+
+.message p {
+    margin: 0 0 4px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+}
+
+.message time {
+    color: #667780;
+    font-size: .65rem;
+}
+
+.closed {
+    align-self: center;
+    color: #53636b;
+    font-size: .8rem;
+}
+
+.messageForm {
+    display: flex;
+    gap: 7px;
+    padding-top: 10px;
+    border-top: 1px solid #e6edf2;
+}
+
+.messageForm input {
+    min-width: 0;
+    flex: 1;
+    padding: 9px 12px;
+    border: 1px solid #d5e0e7;
+    border-radius: 999px;
+    color: #20313a;
+    font: inherit;
+    font-size: .8rem;
+}
+
+.footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 7px;
+}
+
+.footer .deleteButton {
+    background: #53636b;
+}
+
+.error {
+    margin: 0;
+    color: #b42318;
+    font-size: .76rem;
+}
+
+.visuallyHidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+    white-space: nowrap;
+}

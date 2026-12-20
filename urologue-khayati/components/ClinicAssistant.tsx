@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { LanguageContext } from '../pages/_app';
 import styles from './clinic-assistant.module.css';
+import LiveChat from './LiveChat';
 import React from 'react';
 
 type Topic = 'appointment' | 'location' | 'hours' | 'services' | 'medical' | 'greeting' | 'thanks' | 'unknown';
@@ -35,6 +36,7 @@ const assistantCopy = {
     contact: 'Kontaktseite',
     servicesLink: 'Leistungen ansehen',
     call: 'Jetzt anrufen',
+    chatWithTeam: 'Mit dem Ordinationsteam chatten',
   },
   'en-US': {
     title: 'Avicenna',
@@ -63,6 +65,7 @@ const assistantCopy = {
     contact: 'Contact page',
     servicesLink: 'View services',
     call: 'Call now',
+    chatWithTeam: 'Chat with the practice team',
   },
   'fr-FR': {
     title: 'Avicenna',
@@ -91,6 +94,7 @@ const assistantCopy = {
     contact: 'Page de contact',
     servicesLink: 'Voir les services',
     call: 'Appeler',
+    chatWithTeam: 'Discuter avec le cabinet',
   },
   'it-IT': {
     title: 'Avicenna',
@@ -119,6 +123,7 @@ const assistantCopy = {
     contact: 'Pagina dei contatti',
     servicesLink: 'Scopri le prestazioni',
     call: 'Chiama ora',
+    chatWithTeam: 'Chatta con il team dello studio',
   },
   ar_001: {
     title: 'Avicenna',
@@ -147,6 +152,7 @@ const assistantCopy = {
     contact: 'صفحة الاتصال',
     servicesLink: 'عرض الخدمات',
     call: 'اتصل الآن',
+    chatWithTeam: 'الدردشة مع فريق العيادة',
   },
 } as const;
 
@@ -242,7 +248,9 @@ export default function ClinicAssistant() {
   const { locale } = React.useContext(LanguageContext);
   const copy = assistantCopy[locale] ?? assistantCopy['de-AT'];
   const isArabic = locale === 'ar_001';
+  const liveChatEnabled = process.env.NEXT_PUBLIC_LIVE_CHAT_ENABLED === 'true';
   const [isOpen, setIsOpen] = useState(false);
+  const [humanChatOpen, setHumanChatOpen] = useState(false);
   const [question, setQuestion] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [announcement, setAnnouncement] = useState('');
@@ -254,6 +262,7 @@ export default function ClinicAssistant() {
     setQuestion('');
     setMessages([]);
     setAnnouncement('');
+    setHumanChatOpen(false);
   }, [locale]);
 
   useEffect(() => {
@@ -291,13 +300,17 @@ export default function ClinicAssistant() {
           <header className={styles.header}>
             <div className={styles.headerText}>
               <span className={styles.statusDot} aria-hidden="true" />
-              <h2 id="clinic-assistant-title">{copy.title}</h2>
+              <h2 id="clinic-assistant-title">{humanChatOpen ? copy.chatWithTeam : copy.title}</h2>
             </div>
             <button type="button" className={styles.closeButton} onClick={() => setIsOpen(false)} aria-label={copy.close}>
               ×
             </button>
           </header>
 
+          {humanChatOpen ? (
+            <LiveChat locale={locale} onBack={() => setHumanChatOpen(false)} />
+          ) : (
+          <>
           <div className={styles.messages} ref={messagesRef} aria-live="polite">
             <p className={`${styles.message} ${styles.assistantMessage}`}>{copy.welcome}</p>
             {messages.map((message) => (
@@ -342,6 +355,15 @@ export default function ClinicAssistant() {
             )}
           </div>
 
+          {liveChatEnabled ? (
+            <button
+              type="button"
+              className={styles.humanChatButton}
+              onClick={() => setHumanChatOpen(true)}
+            >
+              {copy.chatWithTeam}
+            </button>
+          ) : null}
           <p className={styles.privacyNote}>{copy.privacy}</p>
           <form className={styles.form} onSubmit={handleSubmit}>
             <label className={styles.visuallyHidden} htmlFor="clinic-assistant-question">
@@ -360,6 +382,8 @@ export default function ClinicAssistant() {
             <button type="submit" disabled={!question.trim()}>{copy.send}</button>
           </form>
           <span className={styles.visuallyHidden} role="status">{announcement}</span>
+          </>
+          )}
         </section>
       ) : null}
 

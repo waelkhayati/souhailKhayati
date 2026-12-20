@@ -16,6 +16,21 @@
     font-weight: 600;
 }
 
+.legalLink,
+.consentButton{
+    color: white;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.consentButton{
+    padding: 0;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+}
+
 .copyright{
     display: flex;
     flex-wrap: wrap;

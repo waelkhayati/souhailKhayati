@@ -1,6 +1,6 @@
 import React from 'react'
 import style from './footer.module.css'
-import { I18nContext, LanguageContext } from '../../pages/_app';
+import { I18nContext, LanguageContext, PrivacyConsentContext } from '../../pages/_app';
 import { Box, Stack, FormControl, MenuItem, Select, SelectChangeEvent } from '@mui/material';
 import Link from 'next/link';
 
@@ -8,6 +8,7 @@ export default function Footer() {
 
   const i18n = React.useContext(I18nContext);
   const { locale, setLocale } = React.useContext(LanguageContext);
+  const { openSettings } = React.useContext(PrivacyConsentContext);
   const navItems = [
     { href: '/', label: i18n.homepage },
     { href: '/wahlarzt', label: i18n.practice },
@@ -42,6 +43,15 @@ export default function Footer() {
       <Box className={style.bottomInner}>
         <p className={style.copyright}>
           Copyright © 2024 Dr. Souhail KHAYATI. Alle Rechte vorbehalten.
+          <Link href="/kontakt#impressum" locale={locale} className={style.legalLink}>
+            {i18n.imprint_and_legal_information}
+          </Link>
+          <Link href="/kontakt#datenschutz" locale={locale} className={style.legalLink}>
+            {i18n.privacyPolicy}
+          </Link>
+          <button type="button" className={style.consentButton} onClick={openSettings}>
+            {i18n.cookieConsentTitle}
+          </button>
           <span className={style.credit}>Website entworfen und entwickelt von</span>
           <a className={style.link} target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/waelkhayati/">Wael Khayati</a>
         </p>

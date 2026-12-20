@@ -31,7 +31,7 @@
 .image{
     height: 86px;
     width: auto;
-    border-radius: 16px;
+    border-radius: 12px;
     align-self: center;
     flex-shrink: 0;
     object-fit: contain;
